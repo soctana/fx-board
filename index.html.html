@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FX 專案全圖</title>
+<style>
+  :root { color-scheme: light; --ink:#173932; --muted:#50635e; --line:#d5ded4; --paper:#f8f7ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 "Segoe UI","Microsoft JhengHei",sans-serif; }
+  button,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  button:focus-visible,a:focus-visible,textarea:focus-visible,.canvas:focus-visible { outline:3px solid #126752; outline-offset:3px; }
+  .masthead { max-width:1640px; margin:auto; padding:24px clamp(16px,4vw,60px) 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .identity { display:flex; align-items:center; gap:13px; }
+  .compass { display:grid; place-items:center; width:41px; height:41px; border:1px solid #86a297; border-radius:50%; background:#e8efe4; font-size:25px; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font:700 clamp(23px,3vw,32px)/1.18 Georgia,"Microsoft JhengHei",serif; letter-spacing:.025em; }
+  .masthead p { color:var(--muted); font-size:12px; margin-top:4px; }
+  .action { border:1px solid #23483c; background:#23483c; color:#fff; padding:8px 14px; border-radius:8px; white-space:nowrap; }
+  .action[aria-pressed=true] { background:#f6e1a8; color:#413311; border-color:#b48b40; }
+  .workspace { max-width:1640px; margin:auto; padding:0 clamp(16px,4vw,60px) 22px; display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,285px); gap:14px; }
+  .map { min-width:0; }
+  .canvas { min-height:580px; position:relative; isolation:isolate; }
+  .legend { display:flex; gap:9px; flex-wrap:wrap; align-items:center; width:max-content; padding:6px 9px; border-radius:8px; background:#f8faf2ee; border:1px solid #d0d9cc; font-size:11px; color:#3e584e; }
+  .legend strong { font-size:11px; }
+  .legend span { display:inline-flex; gap:4px; align-items:center; white-space:nowrap; }
+  .swatch { width:9px; height:9px; border:1px solid #28433840; border-radius:50%; background:var(--tone); }
+  [data-level=high] { --tone:#b0ded0; }
+  [data-level=medium] { --tone:#c9ddf2; }
+  [data-level=low] { --tone:#f5dfa4; }
+  [data-level=unrated] { --tone:#e3e5e1; }
+  .fund small { font:11px "Microsoft JhengHei",sans-serif; }
+  .factors { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .node { position:relative; display:grid; place-items:center; min-height:44px; min-width:0; padding:5px 4px; border:1px solid #64817566; border-radius:7px; background:var(--tone,#f7faf4); text-align:center; font-size:13px; line-height:1.25; font-weight:650; overflow-wrap:anywhere; }
+  .node:hover,.nav-node:hover,.route:hover,.module-title:hover { filter:brightness(.96); }
+  [data-target][aria-pressed=true] { outline:2px solid #225d50; outline-offset:2px; }
+  .workflows { display:grid; gap:7px; }
+  .portfolio-main { display:grid; gap:9px; }
+  .portfolio-main .node { min-height:41px; background:#f5f9fa; }
+  .workflows { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:19px; padding-top:13px; border-top:1px solid #a8bec7; }
+  .workflows .node { background:#edf5f6; }
+  .route { position:relative; background:none; border:0; padding:5px 0; text-align:center; line-height:1.2; font-weight:700; }
+  .pin { position:absolute; z-index:3; transform:translate(-50%,-50%); padding:0; width:21px; height:21px; border:1px solid #9f7930; border-radius:50%; background:#f8dc8d; color:#4f3b14; font-weight:700; font-size:10px; box-shadow:0 2px 6px #523f243f; }
+  .pin.resolved { background:#eae9df; border-color:#9ca294; color:#4e6258; }
+  .canvas.pinning,.canvas.pinning button { cursor:crosshair; }
+  .caption { margin:8px 2px 0; min-height:1.5em; font-size:12px; color:var(--muted); }
+  .inspector { align-self:start; min-height:580px; background:#fdfcf6; border:1px solid var(--line); border-radius:16px; padding:19px; box-shadow:0 7px 24px #203f280a; }
+  .inspector-head { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; }
+  .inspector h2 { font-size:21px; overflow-wrap:anywhere; }
+  .close { border:0; background:transparent; line-height:1; padding:5px; font-size:19px; color:var(--muted); }
+  .inspector h3 { font-size:12px; margin-bottom:6px; letter-spacing:.08em; }
+  .inspector p { font-size:14px; color:#41564e; overflow-wrap:anywhere; }
+  .detail-section,.notes-section { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .detail-section a { color:#185e52; font-size:13px; }
+  .introduce { margin-top:10px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; border-radius:10px; background:var(--tone); padding:2px 8px; font-size:12px; margin-top:9px; }
+  .note-list { display:grid; gap:7px; margin-bottom:9px; }
+  .note { background:#fff0bc; border:1px solid #edd794; border-radius:7px; padding:8px; }
+  .note p { white-space:pre-wrap; }
+  .note button,.secondary { padding:4px 8px; border:1px solid #a4b9ae; border-radius:6px; background:#f7faf2; font-size:12px; }
+  .note button { margin-top:6px; background:#fff5d5; }
+  .note.resolved { background:#f2f0e8; border-color:#dfddcf; }
+  .composer { display:grid; gap:7px; margin-top:7px; }
+  textarea { width:100%; resize:vertical; min-height:70px; padding:8px; border:1px solid #9dab9e; border-radius:7px; background:#fffef6; }
+  .composer-actions { display:flex; gap:7px; align-items:center; }
+  .composer-actions .action { padding:5px 8px; font-size:12px; }
+  [hidden] { display:none!important; }
+  :root { --ink:#372b25; --muted:#695b52; --paper:#eee5da; --line:#ccbdb0; --clay:#9b4f3b; --cream:#fbf5eb; }
+  body { background:radial-gradient(ellipse at 5% 5%,#f8f0e7 0%,transparent 58%),var(--paper); }
+  button:focus-visible,a:focus-visible,textarea:focus-visible,.canvas:focus-visible { outline-color:#914737; }
+  .masthead { padding-block:22px 16px; }
+  .compass { border-radius:5px 9px 4px 11px; border-color:#cbb3a3; background:#ecd8ca; }
+  .action { background:var(--clay); border-color:var(--clay); }
+  .masthead p,.caption { font-size:12px; }
+  .overview { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:0 0 14px; border-bottom:1px dashed #b7a596; }
+  .nav-node { position:relative; min-height:44px; padding:7px 12px; background:#f7efe5; border:1px solid #d1c0b1; border-radius:5px 9px 4px 7px; font-weight:700; }
+  .nav-node small { margin-inline-start:6px; color:var(--muted); font-weight:400; }
+  .nav-node[aria-current=true] { background:var(--clay); color:#fff; border-color:var(--clay); }
+  .nav-node[aria-current=true] small { color:#fff1e7; }
+  .nav-node.fund { position:relative; margin-inline-start:auto; display:block; border-style:dashed; }
+  .nav-node.fund:not([aria-current=true]) { background:#f2e9df; }
+  .overview .route { min-height:44px; min-width:44px; font-size:24px; }
+  .overview .route::before { content:"→"; }
+  .section-title { margin:22px 0 19px; display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  .section-title button { text-align:left; background:#ead2c4; border:1px solid #cbab98; border-radius:5px 10px 7px 10px; padding:8px 13px; font:700 clamp(25px,3.2vw,37px)/1.12 Georgia,"Microsoft JhengHei",serif; }
+  .section-title p { color:#614c41; font-weight:650; }
+  .trade-flow { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-auto-rows:1fr; gap:17px; padding-bottom:12px; }
+  .module { grid-column:span 2; position:relative; min-width:0; min-height:165px; padding:14px; border:1px solid #d0beaf; border-radius:8px 12px 7px 10px; background:linear-gradient(135deg,#fdf7ef,#f3eadf); box-shadow:1px 3px 0 #c6ad9a48; }
+  .module:nth-child(2n) { border-radius:12px 6px 10px 5px; }
+  .module::before { content:""; position:absolute; right:0; bottom:0; width:45px; height:20px; pointer-events:none; opacity:.55; background:#dfb9aa; clip-path:polygon(0 100%,22% 64%,40% 71%,58% 45%,72% 50%,100% 0,100% 100%); border-radius:0 0 7px; }
+  .module:nth-child(2n)::before { background:#d3bca8; }
+  .module.selected { border-color:var(--clay); box-shadow:inset 0 0 0 2px #cd9b88,1px 3px 0 #c6ad9a48; }
+  .module:nth-child(4) { grid-column:2/span 2; }
+  .module h3 { margin-bottom:8px; }
+  .module-title { position:relative; text-align:left; min-height:44px; padding:0 7px; border:0; border-radius:5px; background:transparent; font:700 clamp(17px,2.1vw,25px)/1.25 Georgia,"Microsoft JhengHei",serif; }
+  .module p { margin:4px 0 9px 7px; color:var(--muted); font-size:13px; }
+  .module .node { min-height:44px; background:#f8f0e6; border-color:#cdb9a9; font-size:13px; padding-inline:7px; }
+  .module .node[data-level] { background:var(--tone); }
+  .module .workflows { margin-top:8px; padding:0; border:0; }
+  .module .topics { display:grid; gap:6px; }
+  .module .topics .node { justify-items:start; text-align:left; }
+  .module-flow { position:absolute; right:-23px; top:48%; z-index:1; min-width:28px; min-height:36px; padding:0; border:0; border-radius:7px; font-size:22px; background:var(--paper); color:#805246; }
+  .module-flow::before { content:"→"; }
+  .factors-board,.portfolio-body { margin:7px 0 12px; padding:14px; border:1px solid #d1d8c9; border-radius:9px; background:#eeefe5; }
+  .factors-board .legend { position:static; margin:0 0 10px; max-width:100%; }
+  .factors-board .node { min-height:44px; }
+  .portfolio-body .portfolio-main { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .portfolio-body .workflows { max-width:530px; }
+  .inspector { min-height:565px; background:var(--cream); border-radius:5px 10px 8px 12px; border:1px solid var(--line); box-shadow:none; }
+  .inspector p,.inspector a { color:#594639; }
+  [data-target][aria-pressed=true] { outline-color:var(--clay); }
+  .close { min-width:44px; min-height:44px; margin:-6px -8px 0 0; }
+  .note { border-radius:5px 9px 6px 8px; }
+  .note[data-author=partner],.pin[data-author=partner] { background:#efe5f8; border-color:#bfaed2; color:#493458; }
+  .note.resolved { background:#f2f0e8; border-color:#dfddcf; color:var(--muted); }
+  .author { display:inline-block; margin-bottom:3px; padding:1px 6px; border-radius:5px; background:#fffcf1b8; font-size:11px; font-weight:750; }
+  .note-controls { display:flex; gap:6px; flex-wrap:wrap; }
+  .note .reply { margin-top:8px; padding:6px 0 1px 8px; border-inline-start:2px solid #ad997b; }
+  .composer label { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:13px; }
+  .composer select { min-height:34px; background:#fffdf6; border:1px solid #a5aa98; border-radius:5px; color:var(--ink); font:inherit; }
+  [data-target][data-count]:not([data-count="0"])::after { content:attr(data-count); position:absolute; z-index:1; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 3px; background:#f7e5a5; color:#473a18; border:1px solid #a88b4b; border-radius:50%; font:700 11px/17px "Segoe UI",sans-serif; text-align:center; }
+  [data-target][data-note-author=partner][data-count]:not([data-count="0"])::after { background:#efe5f8; border-color:#bfaed2; color:#493458; }
+  .inspector-inner { max-width:100%; }
+  .sheet-top { position:relative; }
+  .sheet-handle { display:none; }
+  .note-tray { margin-top:12px; padding:12px; background:#f5ece2; border:1px solid var(--line); border-radius:7px 12px 7px 10px; }
+  .tray-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+  .tray-head h2 { font:700 20px/1.2 Georgia,"Microsoft JhengHei",serif; }
+  .filters { display:flex; flex-wrap:wrap; gap:5px; }
+  .filters button { min-height:36px; padding:4px 9px; background:#fffbf4; border:1px solid #cdb9aa; border-radius:30px; font-size:12px; }
+  .filters button[aria-pressed=true] { background:var(--clay); border-color:var(--clay); color:#fff; }
+  .tray-notes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .tray-notes .note { min-width:0; min-height:48px; margin:0; padding:8px; text-align:left; overflow-wrap:anywhere; }
+  .tray-notes .note .excerpt { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+  .tray-notes > p { grid-column:1/-1; color:var(--muted); font-size:13px; }
+  .caption:empty { display:none; }
+  .caption { margin:0 0 9px; }
+  @media(max-width:950px) {
+    .workspace { grid-template-columns:minmax(0,1fr); }
+    .inspector { display:none; position:fixed; z-index:5; inset:auto 0 0; padding:8px 18px max(18px,env(safe-area-inset-bottom)); min-height:0; max-height:70vh; max-height:70dvh; overflow:auto; overscroll-behavior:contain; border-radius:16px 16px 0 0; box-shadow:0 -8px 38px #24342a30; }
+    .inspector.is-open { display:block; }
+    .inspector-inner { max-width:670px; margin:auto; }
+    .sheet-top { position:sticky; top:-8px; background:var(--cream); padding-top:8px; z-index:2; }
+    .sheet-handle { display:block; width:35px; height:4px; margin:0 auto 11px; border-radius:20px; background:#b9a89a; }
+    .composer textarea { font-size:16px; }
+  }
+  @media(max-width:630px) {
+    .masthead { padding:12px 14px 14px; gap:8px; }
+    .identity { gap:6px; }
+    .compass { display:none; }
+    h1 { font-size:23px; }
+    .masthead .action { min-height:44px; padding-inline:8px; }
+    .workspace { padding-inline:14px; }
+    .overview { display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); gap:5px; }
+    .nav-node { min-height:44px; padding-inline:5px; }
+    .nav-node small { display:block; margin-inline-start:0; font-size:10px; }
+    .overview .route { min-width:34px; }
+    .overview .fund { grid-column:1/-1; min-height:44px; padding-inline:8px; }
+    .overview .fund small { display:inline; padding-inline-start:4px; }
+    .section-title { margin:12px 0 10px; }
+    .trade-flow { grid-template-columns:minmax(0,1fr); grid-auto-rows:auto; gap:12px; }
+    .module,.module:nth-child(4) { grid-column:auto; padding:10px; min-height:117px; }
+    .module:nth-child(-n+2) { margin-bottom:18px; }
+    .module-title { font-size:21px; }
+    .module h3 { margin-bottom:3px; }
+    .module-flow { right:auto; left:calc(50% - 22px); top:auto; bottom:-37px; min-width:44px; min-height:34px; }
+    .module-flow::before { content:"↓"; }
+    .pin::before { content:""; position:absolute; inset:-12px; }
+    .portfolio-body .portfolio-main { grid-template-columns:1fr; }
+    .inspector .secondary,.inspector .note button,.composer-actions .action { min-height:40px; }
+    .tray-notes { grid-template-columns:1fr; }
+    .filters button { min-height:44px; }
+  }
+  :root {
+    --grain:none;
+    --paper:#ded0c4;
+    --cream:#fbf0e3;
+    --clay:#a35743;
+    --paper-cut:polygon(0.4% 2%,3% 0.7%,7% 1.2%,12% 0.4%,18% 1.7%,24% 0.8%,30% 1.2%,36% 0.2%,42% 1.2%,48% 0.5%,55% 1.4%,62% 0.3%,68% 1.3%,74% 0.6%,81% 1.2%,88% 0.4%,94% 1.3%,98.7% 0.5%,99.6% 4%,99.2% 17%,99.8% 28%,99.2% 40%,99.8% 54%,99.2% 69%,99.8% 82%,99.3% 96%,98% 98.7%,94% 99%,88% 98.1%,81% 99.4%,73% 98.4%,66% 99.1%,60% 98.4%,54% 99.6%,47% 98.5%,42% 99.3%,35% 98%,29% 99.2%,23% 98.5%,16% 99.5%,9% 98.6%,5% 99.5%,1% 97.9%,0.3% 93%,0.8% 78%,0.3% 67%,0.9% 54%,0.4% 39%,1% 26%,0.3% 16%);
+  }
+  body { background:var(--grain), radial-gradient(ellipse at 50% 15%,#eaddd2,transparent 64%),var(--paper); }
+  .masthead { max-width:1700px; padding:15px clamp(16px,2.8vw,47px); gap:18px; }
+  .identity { position:relative; display:block; padding:12px 20px; white-space:nowrap; isolation:isolate; filter:drop-shadow(0 3px 2px #6b4a3330); }
+  .identity::before,.section-title::before,.module::before {
+    content:""; position:absolute; inset:0; z-index:-1; width:auto; height:auto;
+    background:var(--grain),#f8eee2; opacity:1; clip-path:var(--paper-cut); border-radius:0; pointer-events:none;
+  }
+  .identity::after,.section-title::after { content:""; position:absolute; width:30px; height:17px; top:4px; left:-6px; transform:rotate(-28deg); background:#d79c937d; clip-path:var(--paper-cut); pointer-events:none; }
+  .identity h1 { font-size:clamp(22px,3vw,42px); }
+  .session-note { margin:8px clamp(16px,4.4vw,74px) 14px; color:var(--muted); font-size:12px; }
+  .masthead .action { clip-path:var(--paper-cut); min-height:44px; }
+  .overview { margin-inline:auto; border:0; padding:0; gap:12px; }
+  .nav-node { border:0; border-radius:0; clip-path:var(--paper-cut); font:700 clamp(15px,1.7vw,26px)/1.15 Georgia,"Microsoft JhengHei",serif; padding:9px 17px; }
+  .nav-node small { display:block; margin:4px 0 0; font-size:12px; }
+  .nav-node.fund { margin-inline-start:9px; }
+  .workspace { display:block; max-width:1700px; padding:0; }
+  .canvas { min-height:0; padding:0 clamp(18px,4.4vw,74px) 18px; }
+  .caption { margin:0 clamp(18px,4.4vw,74px) 4px; }
+  .section-title { position:relative; isolation:isolate; width:fit-content; max-width:100%; padding:10px 20px; margin:14px 0 20px; gap:13px; filter:drop-shadow(1px 3px 2px #60422a28); }
+  .section-title::after { top:12px; left:-7px; width:19px; height:70%; transform:rotate(-10deg); background:#c890627d; }
+  .section-title button { border:0; border-radius:0; background:transparent; padding:2px 13px 2px 0; border-right:2px solid #48352a; }
+  .section-title p { color:var(--ink); font:700 clamp(16px,2.7vw,35px)/1.25 Georgia,"Microsoft JhengHei",serif; }
+  .trade-flow { gap:clamp(12px,2vw,32px); padding:0; }
+  .module { isolation:isolate; padding:14px clamp(12px,1.8vw,29px) 17px; border:0; background:none; box-shadow:none; filter:drop-shadow(0 4px 3px #69513c2b); }
+  .module:nth-child(2n)::before { background:var(--grain),#faf0e4; }
+  .module.selected { box-shadow:none; }
+  .module.selected::before { background:var(--grain),#f7e3d5; }
+  .module h3 { margin-bottom:7px; }
+  .module-title { font-size:clamp(19px,2.1vw,31px); padding:0; }
+  .module-mark { display:inline-block; width:1.2em; margin-right:5px; font:normal .9em/1 Georgia,sans-serif; }
+  .module .topics,.module .workflows { max-width:88%; margin-inline:auto; }
+  .module .node,.module .label { background:#eaddceba; border:0; border-radius:13px; min-height:35px; padding:5px 11px; font-size:clamp(13px,1.2vw,18px); color:var(--ink); }
+  .module .label { display:grid; place-items:center; margin:9px auto; text-align:center; max-width:88%; }
+  .module:nth-child(2) .label { padding:clamp(10px,2vw,24px) 8px; }
+  .module .workflows .node { min-height:38px; }
+  .module.has-cat { padding-bottom:65px; }
+  .paper-cat {
+    position:absolute; bottom:3px; right:12px; width:62px; height:62px;
+    padding:0; border:0; border-radius:9px; background-color:transparent;
+    background-size:300% 200%;
+  }
+  .paper-cat:hover { background-color:#a357430e; }
+  .paper-cat:active { background-color:#a357431a; }
+  .module-flow { right:calc(-1 * clamp(18px,2.25vw,37px)); top:45%; background:none; }
+  .note-tray { position:relative; isolation:isolate; border:0; border-radius:0; display:flex; align-items:start; flex-wrap:wrap; gap:12px 20px; margin:6px 0 0; padding:20px clamp(18px,3vw,48px) 14px; background:none; }
+  .note-tray::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--grain),#f9efe4; clip-path:var(--paper-cut); }
+  .tray-head { margin:0; padding-top:4px; }
+  .tray-head h2 { font-size:clamp(20px,2.4vw,34px); }
+  .tray-notes { flex:1 1 330px; }
+  .note,.tray-notes .note { background:#e4e4ff; border-color:#b9b3d7; }
+  .note[data-author=partner] { background:#ffebbd; border-color:#e8c787; color:#4e391d; }
+  .pin:not(.resolved) { background:#e4e4ff; border-color:#b9b3d7; color:#493458; }
+  .pin[data-author=partner]:not(.resolved) { background:#ffebbd; border-color:#e8c787; color:#4e391d; }
+  [data-target][data-count]:not([data-count="0"])::after { background:#e4e3ff; border-color:#beb9dc; }
+  [data-target][data-note-author=partner][data-count]:not([data-count="0"])::after { background:#ffebbd; border-color:#e5c47f; color:#4e391d; }
+  .inspector { display:none; }
+  .inspector.is-open { display:block; }
+  @media(min-width:951px) {
+    .inspector { position:fixed; z-index:5; top:0; right:0; bottom:0; width:min(30vw,440px); min-width:315px; min-height:0; overflow:auto; box-shadow:-8px 0 36px #5c38252e; }
+    .workspace:has(.inspector.is-open) { padding-right:clamp(315px,30vw,440px); }
+    .workspace:has(.inspector.is-open) .canvas { padding-inline:clamp(16px,2.5vw,42px); }
+  }
+  @media(max-width:950px) {
+    .masthead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+    .masthead .overview { grid-row:2; grid-column:1/-1; width:100%; margin:0; }
+    .identity { width:max-content; max-width:100%; padding-inline:12px; }
+  }
+  @media(max-width:630px) {
+    .masthead { padding:10px 13px; }
+    .masthead .overview { gap:6px; }
+    .identity h1 { font-size:23px; }
+    .nav-node.fund { margin-inline-start:auto; }
+    .canvas { padding:0 14px 10px; }
+    .section-title { margin:8px 0 12px; gap:7px; padding:8px 11px; }
+    .section-title button { padding-right:8px; }
+    .module { padding:10px 14px 13px; }
+    .module .node,.module .workflows .node,.module .label { min-height:44px; font-size:15px; }
+    .module-flow { right:auto; top:auto; }
+    .note-tray { display:block; padding:14px; }
+    .tray-head { margin-bottom:8px; }
+    .session-note { margin-inline:16px; }
+  }
+  .module h3 { margin:0 0 8px; }
+  .module-title,.module .node { position:relative; width:100%; padding-inline-end:26px; }
+  .module-title::before,.module .node::before {
+    content:""; position:absolute; top:50%; right:9px; width:6px; height:6px;
+    border-top:2px solid var(--clay); border-right:2px solid var(--clay);
+    transform:translateY(-50%) rotate(45deg); pointer-events:none;
+  }
+  .module-title:hover { background:#a3574312; }
+  .module-title[data-count]:not([data-count="0"])::after,
+  .module .node[data-count]:not([data-count="0"])::after { right:19px; }
+  .module .label,.module:nth-child(2) .label {
+    display:block; min-height:0; max-width:none; margin:0 0 12px; padding:0;
+    text-align:left; color:var(--muted); background:none; border:0; border-radius:0;
+    font-size:clamp(14px,1.1vw,16px); line-height:1.5;
+  }
+  .module .topics,.module .workflows {
+    max-width:none; margin:8px 0 0; padding-top:9px; border-top:1px dashed #bca797;
+  }
+  .module .node {
+    min-height:38px; background:#fbf3ea; border:1px solid #c8aa98; border-radius:6px;
+    color:var(--ink); font-size:clamp(13px,1.12vw,16px);
+  }
+  .module .node:hover { background:#f4e2d5; filter:none; }
+  .module .workflows { grid-template-columns:repeat(auto-fit,minmax(min(72px,100%),1fr)); }
+  .module .workflows .node { justify-items:start; text-align:left; }
+  .module-title .design-state { font-size:.61em; color:var(--muted); white-space:nowrap; }
+  @media(max-width:630px) {
+    .module .node,.module .workflows .node { min-height:44px; font-size:15px; }
+    .module.has-cat { padding-bottom:62px; }
+    .paper-cat { width:56px; height:56px; }
+  }
+  .board-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px clamp(14px,4.4vw,74px) 14px; }
+  .board-footer .session-note { margin:0; }
+  .cat-album-button { min-height:44px; padding:6px 11px; border:1px solid #c8aa98; border-radius:7px 11px 6px 9px; background:#fbf3ea; white-space:nowrap; }
+  .cat-album { width:min(670px,calc(100% - 24px)); max-height:calc(100% - 24px); padding:17px; color:var(--ink); border:1px solid var(--line); border-radius:9px 14px 8px 12px; background:var(--grain),var(--cream); }
+  .cat-album::backdrop { background:#33251e66; }
+  .album-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .album-header h2 { font:700 clamp(23px,4vw,31px)/1.2 Georgia,"Microsoft JhengHei",serif; }
+  .album-header .close { margin:0; }
+  .album-progress { margin:0 0 10px; color:var(--muted); }
+  .album-grid { margin:0; padding:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; list-style:none; }
+  .album-grid li { display:grid; justify-items:center; align-content:start; gap:1px; padding:4px; border:1px solid #d8c3b2; background:#faf2e8; border-radius:6px 9px 7px 10px; font-size:11px; text-align:center; min-width:0; }
+  .album-sticker { display:block; width:min(100%,66px); aspect-ratio:1; background-size:300% 200%; }
+  .album-sticker[data-unknown] { display:grid; place-items:center; color:#796455; font-size:24px; background:#eee2d6; clip-path:var(--paper-cut); }
+  @media(max-width:520px) { .album-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="identity"><h1>FX 專案全圖</h1></div>
+  <nav class="overview" aria-label="專案層級">
+    <button class="nav-node" data-target="trade" aria-current="true" type="button">Trade</button>
+    <button class="route" data-target="handoff" type="button" aria-label="Trade 到 Portfolio 的交接"></button>
+    <button class="nav-node" data-target="portfolio" type="button">Portfolio <small>提升資金使用效率</small></button>
+    <button class="nav-node fund" data-target="fund" type="button">Fund <small>長期構想</small></button>
+  </nav>
+  <button class="action" id="pin-mode" type="button" aria-pressed="false">＋ 貼便條</button>
+</header>
+<main class="workspace">
+  <section class="map" aria-label="專案地圖">
+    <p class="caption" id="status" role="status"></p>
+    <div class="canvas" tabindex="0" aria-label="FX 地圖。貼便條模式下可按 Enter 在地圖中央加註。">
+      <section id="trade-view" aria-label="Trade">
+        <div class="section-title"><h2><button id="trade-heading" type="button">Trade</button></h2><p>提升單筆交易期望值</p></div>
+        <div class="trade-flow">
+          <section class="module">
+            <h3><button class="module-title" data-target="research" type="button"><span class="module-mark" aria-hidden="true">▱</span>核心假設</button></h3>
+            <div class="topics">
+              <button class="node" data-target="factors-board" type="button">P/E 十二因子理論及研究</button>
+              <button class="node" data-target="commodities" type="button">大宗商品研究</button>
+              <button class="node" data-target="vix" type="button">VIX</button>
+            </div>
+            <button class="module-flow" data-target="research-flow" aria-label="核心假設到每日判定的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="daily" type="button"><span class="module-mark" aria-hidden="true">◎</span>每日判定</button></h3>
+            <p class="label">判定此刻的主導因子</p>
+            <button class="module-flow" data-target="daily-flow" aria-label="每日判定到經理人的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="managers" type="button"><span class="module-mark" aria-hidden="true">♧</span>經理人</button></h3>
+            <p class="label">依每日判定與各自規則提出建議</p>
+            <div class="workflows" aria-label="並列工作流程">
+              <button class="node" data-target="a" type="button">牛馬A</button>
+              <button class="node" data-target="niuma" type="button">牛馬B</button>
+              <button class="node" data-target="yen" type="button">Yen</button>
+            </div>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="interaction" type="button"><span class="module-mark" aria-hidden="true">▣</span>互動介面</button></h3>
+            <div class="topics"><button class="node" data-target="telegram" type="button">Telegram</button></div>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="order" type="button"><span class="module-mark" aria-hidden="true">≋</span>交易室<span class="design-state">（待設計）</span></button></h3>
+            <p class="label">整理實際操作設定 · 銜接 IG</p>
+          </section>
+        </div>
+      </section>
+      <section id="portfolio-view" aria-label="Portfolio" hidden>
+        <div class="section-title"><h2><button class="board-heading" data-board-title="portfolio" type="button">Portfolio</button></h2><p>提升資金使用效率</p></div>
+        <div class="trade-flow">
+          <section class="module">
+            <h3><button class="module-title" data-target="ledger" type="button"><span class="module-mark" aria-hidden="true">▱</span>持倉帳本</button></h3>
+            <p class="label">成交、成本與部位變更</p>
+            <button class="module-flow" data-target="ledger-flow" aria-label="持倉帳本到配置檢視的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="allocation" type="button"><span class="module-mark" aria-hidden="true">▦</span>配置檢視</button></h3>
+            <p class="label">從現有持倉與從零提案比較</p>
+            <button class="module-flow" data-target="allocation-flow" aria-label="配置檢視到組合風險的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="risk" type="button"><span class="module-mark" aria-hidden="true">◎</span>組合風險</button></h3>
+            <p class="label">回傳風險給 Trade</p>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="attribution" type="button"><span class="module-mark" aria-hidden="true">≋</span>績效與歸因</button></h3>
+            <p class="label">淨報酬、Sharpe、回撤與來源</p>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="testing" type="button"><span class="module-mark" aria-hidden="true">◫</span>回測與驗證</button></h3>
+            <p class="label">基準、成本、樣本外與前向</p>
+          </section>
+        </div>
+      </section>
+      <section id="fund-view" aria-label="Fund" hidden>
+        <div class="section-title"><h2><button class="board-heading" data-board-title="fund" type="button">Fund</button></h2><p>驗證商業模式 · 長期構想</p></div>
+        <div class="trade-flow">
+          <section class="module">
+            <h3><button class="module-title" data-target="fund-data" type="button"><span class="module-mark" aria-hidden="true">▱</span>模擬帳務</button></h3>
+            <p class="label">Mock data · 淨值與申贖</p>
+            <button class="module-flow" data-target="fund-data-flow" aria-label="模擬帳務到費用模型的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="fund-fees" type="button"><span class="module-mark" aria-hidden="true">≋</span>費用模型</button></h3>
+            <p class="label">管理費、績效費與營運成本</p>
+            <button class="module-flow" data-target="fund-fee-flow" aria-label="費用模型到投資人報告的交接" type="button"></button>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="fund-report" type="button"><span class="module-mark" aria-hidden="true">◫</span>投資人報告</button></h3>
+            <p class="label">淨值、風險與費後報酬</p>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="fund-raise" type="button"><span class="module-mark" aria-hidden="true">♧</span>募集方式</button></h3>
+            <p class="label">對象、需求與溝通方式</p>
+          </section>
+          <section class="module">
+            <h3><button class="module-title" data-target="fund-review" type="button"><span class="module-mark" aria-hidden="true">◎</span>法規與可行性</button></h3>
+            <p class="label">設立、營運與專業查核</p>
+          </section>
+        </div>
+      </section>
+      <div id="pins"></div>
+    </div>
+    <section class="note-tray" aria-labelledby="tray-title">
+      <div class="tray-head">
+        <h2 id="tray-title">便條</h2>
+        <div class="filters" role="group" aria-label="依狀態篩選便條">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="open" aria-pressed="false">未解決</button>
+          <button type="button" data-filter="resolved" aria-pressed="false">已解決</button>
+        </div>
+      </div>
+      <div id="tray-notes" class="tray-notes" aria-live="polite"></div>
+    </section>
+    <footer class="board-footer">
+      <p class="session-note" id="notes-mode" role="status">便條儲存在這個瀏覽器</p>
+      <button id="open-cat-album" class="cat-album-button" type="button" aria-haspopup="dialog">貓咪圖鑑 <span id="cat-count"></span></button>
+    </footer>
+  </section>
+  <aside class="inspector" aria-label="詳情與便條">
+    <div class="inspector-inner">
+    <div class="sheet-top">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="inspector-head"><h2 id="detail-title" tabindex="-1">專案全貌</h2><button class="close" id="close" type="button" aria-label="關閉詳情" hidden>×</button></div>
+    </div>
+    <span class="badge" id="confidence" hidden></span>
+    <div id="detail"></div>
+    <section id="factor-tools" class="factors-board" aria-label="P/E 十二因子" hidden>
+      <div class="legend" aria-label="研究把握度，原型分級"><strong>研究把握度</strong><span><i class="swatch" data-level="high"></i>高</span><span><i class="swatch" data-level="medium"></i>中</span><span><i class="swatch" data-level="low"></i>低</span><span><i class="swatch" data-level="unrated"></i>未評</span></div>
+      <div class="factors" id="factors"></div>
+    </section>
+    <section class="notes-section" id="notes-section" hidden>
+      <h3>便條</h3>
+      <div class="note-list" id="notes"></div>
+      <button class="secondary" id="compose" type="button">＋ 在這裡貼便條</button>
+      <form class="composer" id="composer" hidden>
+        <label>作者 <select id="author"><option value="self">CH</option><option value="partner">Helen</option></select></label>
+        <textarea id="note-text" aria-label="便條內容" placeholder="寫下想法…" maxlength="500" required></textarea>
+        <div class="composer-actions"><button class="action" type="submit">儲存便條</button><button class="secondary" id="cancel" type="button">取消</button></div>
+      </form>
+    </section>
+    </div>
+  </aside>
+</main>
+<dialog class="cat-album" id="cat-album" aria-labelledby="album-title">
+  <div class="album-header">
+    <h2 id="album-title">貓咪圖鑑</h2>
+    <form method="dialog"><button class="close" type="submit" aria-label="關閉貓咪圖鑑">×</button></form>
+  </div>
+  <p class="album-progress" id="album-progress"></p>
+  <ul class="album-grid" id="album-grid"></ul>
+</dialog>
+<script>
+  const grain = document.createElement('canvas');
+  grain.width = grain.height = 128;
+  const grainContext = grain.getContext('2d');
+  if (grainContext) {
+    const texture = grainContext.createImageData(grain.width, grain.height);
+    let seed = 8191;
+    for (let index = 0; index < texture.data.length; index += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const color = seed & 128 ? 255 : 35;
+      texture.data[index] = texture.data[index + 1] = texture.data[index + 2] = color;
+      texture.data[index + 3] = (seed >>> 20) & 31;
+    }
+    grainContext.putImageData(texture, 0, 0);
+    document.documentElement.style.setProperty('--grain', 'url(' + grain.toDataURL() + ')');
+  }
+  const levels = { high:'高', medium:'中', low:'低', unrated:'未評' };
+  const factors = [
+    ['inflation','通膨','low','比較相對通膨，以及它如何改變實質收益與政策預期。','理解地圖列出 3 個有量測的情境，覆蓋仍有限。'],
+    ['rates','利率水準','high','比較相對利率與持有收益。','理解地圖有 13 個量測情境。此分級代表相對研究覆蓋，個別行情仍需查證。'],
+    ['policy','政策路徑','medium','比較兩地政策預期如何改變，及市場重新定價後如何傳導到匯率。','理解地圖列出 2 個量測、12 個文字判讀。短端或長端利率也含其他成分，確認純政策預期仍需更直接的證據。'],
+    ['curve','曲線','unrated','觀察殖利率曲線形狀與期限間的相對變動。','理解地圖尚無獨立量測案例。'],
+    ['liquidity','流動性','medium','觀察貨幣融資與現金取得壓力。','已有案例量測。市場恐慌指標與融資壓力需要分開查。'],
+    ['surprise','驚奇','low','比較發布結果與市場事前預期。','理解地圖的量測目前集中於美國數據。'],
+    ['sentiment','情緒','medium','檢查風險偏好如何改變不同貨幣的需求。','有多個量測情境，但部分案例的傳導角色仍未確定。'],
+    ['flows','跨境','low','觀察跨境投資及其可能造成的換匯需求。','已觀察的證券流量與對應的即期換匯仍需分辨。'],
+    ['positioning','部位','unrated','觀察投機部位與部位調整。','專案目前列為待研究，已自日常主導因子判斷移除。'],
+    ['crossmarket','跨市場','low','比較匯率與其他市場價格的關係及傳導。','理解地圖只有 2 個量測情境。'],
+    ['valuation','評價','low','比較相對估值及可能的修復途徑。','理解地圖量測覆蓋有限，修復期限仍需另判。'],
+    ['divergence','景氣背離','low','比較不同經濟體的景氣差異。','已有量測情境，方向經常與原預期相反。']
+  ];
+  const entries = {
+    trade:['Trade','提升單筆交易期望值。','從核心假設和研究判定當下市場，再由經理人形成建議，交由使用者核對實際操作。'],
+    portfolio:['Portfolio','提升資金使用效率。','把已有交易與候選放在一起比較，檢視共同曝險、風險預算與資金配置。'],
+    research:['核心假設','分開查看 P/E 十二因子、大宗商品及 VIX 研究。','這些研究提供判定市場主導因子的機制、證據與反例。'],
+    'factors-board':['P/E 十二因子','點選因子，查看目前的研究把握度、摘要及證據。','色塊是依理解地圖暫定的研究把握度分級。'],
+    commodities:['大宗商品研究','以商品框架整理金銀、原油與其他商品的供需及定價機制。','商品與 FX 分別判斷主導力量，再比較如何表達及組合情境。'],
+    vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
+    daily:['每日判定','依據理論、研究及當輪觀察，判定此時的主導因子。','保留最強對手解釋與改判條件，供經理人形成建議。'],
+    managers:['經理人','牛馬A、牛馬B、Yen 依市場判定與各自規則提出建議。','三個 workflow 各有適用時機。點選名稱可查看其角色。'],
+    interaction:['互動介面','Telegram 提供研究觀點、建議與通知的互動入口。','點選 Telegram 可查看它在流程中的角色。'],
+    'research-flow':['核心假設 → 每日判定','用研究建立候選解釋，再以當輪資料比較哪些機制主導市場。','可在這裡註記需要補查的訊號、來源或反例。'],
+    'daily-flow':['每日判定 → 經理人','把主導因子、最強對手與改判條件交給各 workflow，讓經理人依自身規則產生建議。','可在這裡討論交接時需要附哪些資訊。'],
+    candidate:['交易候選','把市場機制整理成有期限的交易論點，包括支持證據和可能推翻它的觀察。','由候選比較流程選擇對手幣，再交給組合評估。'],
+    order:['交易室（待設計）','把經確認的方向、進場條件與失效條件整理成可人工核對的設定，以銜接 IG。','可討論設定欄位、組合風險確認放在哪一步，以及到價後需要重新核對哪些條件。'],
+    handoff:['Trade → Portfolio','把交易論點、反證、預計持有期、進場條件與失效條件送入組合比較。','討論題：Portfolio 還需要哪些資訊，才能辨別這筆是在分散共同曝險，還是在加重既有風險？'],
+    feedback:['Portfolio → Trade','把共同貨幣曝險、集中風險和壓力情境回饋給交易候選。','回到 Trade 可重新比較方向的表達方式，例如換對手幣，或保留候選等條件改善。'],
+    ledger:['持倉帳本','記錄實際成交、持倉變更與論點。','組合檢視以真實帳本為依據，提案另留紀錄。'],
+    risk:['組合風險','比較共同貨幣腿、壓力情境和止損損失，判斷增減部位對整體的影響。','同一市場觀點可以有多種交易表達，組合約束會改變合適的選擇。'],
+    testing:['回測與驗證','使用歷史面板、基本率與基準比較來檢查研究假設。','歷史回測、事前紀錄、實際績效各自有不同的證據用途。'],
+    a:['牛馬A','從真實持倉出發，檢視既有論點及從現價繼續持有的價值。','結合組合風險與現有部位，整理維持、減少與新增候選。'],
+    niuma:['牛馬B','從當輪主導因子、商品與價格出發，每輪從零選擇一組配置。','輸出組合提案及風險試算。提案與真實成交分開，既有帳 H 已凍結。'],
+    yen:['Yen','實驗中。桌面明確點名時啟用的獨立配置對照。','依自己的曝險量尺和風險約束選擇組合。'],
+    telegram:['Telegram','從這裡看市場摘要、牛馬A 的持倉檢視、牛馬B 的提案及盤中提示。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
+    allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。牛馬A 檢視真實持倉，牛馬B 每輪從零配置，提供另一個比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
+    attribution:['績效與歸因','並看扣成本淨報酬、Sharpe、最大回撤與壓力情境。','把損益拆到交易論點、部位大小、共同曝險和交易成本，再回頭看資金配置哪裡有改善空間。'],
+    'ledger-flow':['持倉帳本 → 配置檢視','用同一時點的部位、成本及現金作為現有組合的比較起點。','帳務缺值或成交時間不明時，先記下差異再做比較。'],
+    'allocation-flow':['配置檢視 → 組合風險','將各配置候選放進相同情境，對照集中度、止損合計、壓力損失以及資金占用。','檢查改善是否來自更好的配置，或只是承擔更多相同風險。'],
+    fund:['Fund','長期構想。先用模擬資料驗證帳務與報告流程，再討論收費模式、募集方式和可行性。','這一層是給 CH 和 Helen 討論的設計草案。'],
+    'fund-data':['模擬帳務','用虛構的交易、申購、贖回與費用演練每日淨值、份額和對帳。','可先定義資料欄位、計值時點與更正流程，再跑一個完整模擬期間。'],
+    'fund-fees':['費用模型','以同一份模擬路徑比較管理費、績效費、營運成本與費後報酬。','考慮不同收費週期、虧損後回升及期間申贖，觀察費用對投資人和經營方各有什麼影響。'],
+    'fund-report':['投資人報告','用 mock data 做一份月報，涵蓋淨值、扣費報酬、回撤、主要曝險及變動原因。','報告清楚標示資料為模擬，並保留每項數字的計算口徑。'],
+    'fund-raise':['募集方式','整理預期對象、需求、溝通管道及可能的資金進出方式。','先形成研究題綱，等目標市場和產品架構明確後再評估具體模式。'],
+    'fund-review':['法規與可行性','待確認營運司法管轄區、服務與產品形式、保管及報告需求。','整理成待專業查核的清單，供比較設立與營運的成本及條件。'],
+    'fund-data-flow':['模擬帳務 → 費用模型','將模擬淨值、份額及現金流帶入費用計算。','可在此討論哪些資料欄位要先定義，讓結果可以核對。'],
+    'fund-fee-flow':['費用模型 → 投資人報告','將費用與費後淨值帶入報告，保留成本與報酬的計算依據。','用回撤與申贖情境測試，確認報告能解釋數字為何改變。']
+  };
+  const get = id => document.getElementById(id);
+  const canvas = document.querySelector('.canvas');
+  const targets = new Map();
+  const noteKey = 'fx-project-board-notes-v1';
+  let notes = [];
+  let storageAvailable = true;
+  try {
+    const saved = JSON.parse(localStorage.getItem(noteKey) || '[]');
+    if (Array.isArray(saved)) notes = saved.filter(note => note && typeof note.text === 'string');
+  } catch {
+    storageAvailable = false;
+  }
+  const invitation = new URLSearchParams(location.hash.slice(1));
+  const sharedMode = invitation.has('worker') || invitation.has('key');
+  const boardKey = invitation.get('key') || '';
+  let notesUrl = null;
+  let syncCursor = 0;
+  let syncRequest = null;
+  let pendingDraft = null;
+  const sharedNotesById = new Map();
+  if (sharedMode) {
+    notes = [];
+    try {
+      const worker = new URL(invitation.get('worker') || '');
+      if (worker.protocol === 'https:' && worker.hostname.endsWith('.workers.dev') &&
+          !worker.username && !worker.password && !worker.port && boardKey.length >= 32) {
+        notesUrl = new URL('/notes', worker.origin);
+      }
+    } catch {
+      // An incomplete invitation stays in shared mode without writing locally.
+    }
+  }
+  let selection = '';
+  let pendingPoint = null;
+  let pinning = false;
+  let board = 'trade';
+  const boards = ['trade', 'portfolio', 'fund'];
+  let replyTo = null;
+  let detailTrigger = null;
+  let noteFilter = 'all';
+  const inspector = document.querySelector('.inspector');
+  const compact = matchMedia('(max-width: 950px)');
+
+  for (const [id, label, level, summary, evidence] of factors) {
+    entries[id] = [label, summary, evidence, level];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'node';
+    button.dataset.target = id;
+    button.dataset.level = level;
+    button.textContent = label;
+    button.setAttribute('aria-label', label + '，研究把握度' + levels[level]);
+    get('factors').append(button);
+  }
+  for (const button of document.querySelectorAll('[data-target]')) {
+    targets.set(button.dataset.target, button);
+    button.addEventListener('click', () => openTarget(button.dataset.target, button));
+  }
+  get('trade-heading').addEventListener('click', event => openTarget('trade', event.currentTarget));
+  for (const button of document.querySelectorAll('[data-board-title]')) {
+    button.addEventListener('click', () => openTarget(button.dataset.boardTitle, button));
+  }
+
+  const catSheets = [
+    ['fx_paper_cats.png', ['抬頭的三花貓', '熟睡的橘貓', '伸懶腰的黑貓', '從紙片後探頭的虎斑貓', '翻肚子的奶油貓', '回頭看的橘白貓']],
+    ['fx_paper_cats_play.png', ['躲在紙袋的橘貓', '在茶杯裡睡覺的灰貓', '玩毛線球的玳瑁貓', '戴領巾的賓士貓', '撐傘的虎斑貓', '伸手碰蝴蝶的白貓']],
+    ['fx_paper_cats_rest.png', ['縮成一團的賓士貓', '伸腳趴著的橘貓', '抱著葉子的白貓', '坐在紙箱裡的灰貓', '打哈欠的暹羅貓', '在書本上打盹的虎斑貓']]
+  ];
+  const catPoses = catSheets.flatMap(([file, names]) => names.map((name, index) => ({
+    name, file, x: (index % 3) * 50, y: Math.floor(index / 3) * 100
+  })));
+  const albumKey = 'fx-project-board-cat-album-v1';
+  const album = get('cat-album');
+  let discovered = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(albumKey) || '[]');
+    if (Array.isArray(saved)) discovered = new Set(saved.filter(index => Number.isInteger(index) && Boolean(catPoses[index])));
+  } catch {
+    // The album still works for this visit when browser storage is unavailable.
+  }
+
+  function paintCat(element, pose) {
+    const {file, x, y} = catPoses[pose];
+    element.style.backgroundImage = 'url("' + file + '")';
+    element.style.backgroundPosition = x + '% ' + y + '%';
+  }
+
+  function updateAlbumCount() {
+    get('cat-count').textContent = discovered.size + '/' + catPoses.length;
+  }
+
+  function findCat(pose) {
+    if (discovered.has(pose)) return;
+    discovered.add(pose);
+    updateAlbumCount();
+    try {
+      localStorage.setItem(albumKey, JSON.stringify([...discovered]));
+    } catch {
+      // Keep the discoveries in memory for this visit.
+    }
+  }
+
+  get('open-cat-album').addEventListener('click', () => {
+    const grid = get('album-grid');
+    grid.replaceChildren();
+    get('album-progress').textContent = '已遇見 ' + discovered.size + ' / ' + catPoses.length + ' 款';
+    catPoses.forEach(({name}, index) => {
+      const item = document.createElement('li');
+      const sticker = document.createElement('span');
+      sticker.className = 'album-sticker';
+      sticker.setAttribute('aria-hidden', 'true');
+      const caption = document.createElement('span');
+      if (discovered.has(index)) {
+        paintCat(sticker, index);
+        caption.textContent = name;
+      } else {
+        sticker.dataset.unknown = '';
+        sticker.textContent = '？';
+        caption.textContent = '尚未遇見';
+      }
+      item.append(sticker, caption);
+      grid.append(item);
+    });
+    album.showModal();
+  });
+  updateAlbumCount();
+  for (const id of boards) {
+    if (Math.random() >= 0.45) continue;
+    const spots = Array.from(get(id + '-view').querySelectorAll('.module')).slice(3);
+    const spot = spots[Math.floor(Math.random() * spots.length)];
+    const cat = document.createElement('button');
+    cat.type = 'button';
+    cat.className = 'paper-cat';
+    let pose = Math.floor(Math.random() * catPoses.length);
+    function showPose() {
+      paintCat(cat, pose);
+      cat.dataset.pose = String(pose);
+      cat.setAttribute('aria-label', catPoses[pose].name + '。點一下換一款');
+      cat.title = '點一下換一款';
+      if (board === id) findCat(pose);
+    }
+    cat.addEventListener('click', () => {
+      if (pinning) {
+        const title = spot.querySelector('.module-title');
+        openTarget(title.dataset.target, title);
+        return;
+      }
+      pose = (pose + 1 + Math.floor(Math.random() * (catPoses.length - 1))) % catPoses.length;
+      showPose();
+    });
+    showPose();
+    spot.classList.add('has-cat');
+    spot.append(cat);
+  }
+
+  function showBoard(id) {
+    board = id;
+    for (const name of boards) {
+      get(name + '-view').hidden = name !== board;
+      targets.get(name).setAttribute('aria-current', String(name === board));
+    }
+    const cat = get(id + '-view').querySelector('.paper-cat');
+    if (cat) findCat(Number(cat.dataset.pose));
+  }
+
+  function openTarget(id, button) {
+    const compose = pinning;
+    if (!button.closest('.inspector')) detailTrigger = button;
+    if (boards.includes(id)) {
+      showBoard(id);
+      if (button.closest('.overview') && !compose) {
+        select('');
+        return;
+      }
+    }
+    setPinning(false);
+    select(id);
+    if (compose) openComposer();
+  }
+
+  function paragraph(text) {
+    const element = document.createElement('p');
+    element.textContent = text;
+    return element;
+  }
+
+  function addSection(title, message) {
+    const section = document.createElement('section');
+    section.className = 'detail-section';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    section.append(heading, paragraph(message));
+    get('detail').append(section);
+  }
+
+  function select(id, point = null) {
+    selection = id;
+    pendingPoint = point;
+    replyTo = null;
+    get('composer').reset();
+    get('composer').hidden = true;
+    get('compose').hidden = false;
+    get('detail').replaceChildren();
+    get('confidence').hidden = true;
+    get('factor-tools').hidden = id !== 'factors-board' && !entries[id]?.[3];
+    get('close').hidden = !id;
+    get('notes-section').hidden = !id;
+    if (!id) {
+      get('detail-title').textContent = '專案全貌';
+      const intro = paragraph('點選因子、模組或兩區之間的箭頭，即可查看摘要與便條。');
+      intro.className = 'introduce';
+      get('detail').append(intro);
+      addSection('色塊怎麼讀', '顏色是原型用的研究把握度分級，參考理解地圖中的證據覆蓋與限制。');
+    } else if (entries[id]) {
+      const [title, summary, context, level] = entries[id];
+      get('detail-title').textContent = title;
+      if (level) {
+        const badge = get('confidence');
+        badge.hidden = false;
+        badge.dataset.level = level;
+        badge.textContent = '研究把握度 · ' + levels[level];
+      }
+      addSection('摘要', summary);
+      addSection(level ? '證據與限制' : '流程與討論', context);
+    } else {
+      get('detail-title').textContent = '地圖便條';
+    }
+    for (const [target, button] of targets) button.setAttribute('aria-pressed', String(id === target));
+    for (const module of canvas.querySelectorAll('.module')) {
+      module.classList.toggle('selected', module.contains(targets.get(id) || null));
+    }
+    renderNotes();
+    inspector.classList.toggle('is-open', Boolean(id));
+    if (id && compact.matches) {
+      inspector.scrollTop = 0;
+      get('detail-title').focus({preventScroll:true});
+    }
+  }
+
+  function setPinning(value) {
+    pinning = value;
+    get('pin-mode').setAttribute('aria-pressed', String(value));
+    canvas.classList.toggle('pinning', value);
+    get('status').textContent = value ? '選擇卡片、連線或地圖上的空白處。' : '';
+  }
+
+  function openComposer(note = null) {
+    replyTo = note;
+    get('compose').hidden = true;
+    get('composer').hidden = false;
+    get('note-text').placeholder = note ? '寫下回覆…' : '寫下想法…';
+    get('note-text').focus();
+  }
+
+  function placeNote(x, y) {
+    setPinning(false);
+    detailTrigger = canvas;
+    select('point-' + Date.now() + '-' + Math.random().toString(36).slice(2), {x, y, board});
+    openComposer();
+  }
+
+  function saveNotes() {
+    if (storageAvailable) {
+      try {
+        localStorage.setItem(noteKey, JSON.stringify(notes));
+      } catch {
+        storageAvailable = false;
+      }
+    }
+    get('status').textContent = storageAvailable ? '便條已更新。' : '瀏覽器儲存目前無法使用。便條暫留在此頁。';
+    renderNotes();
+  }
+
+  async function sharedRequest(url, event) {
+    const headers = { Authorization: 'Bearer ' + boardKey };
+    if (event) headers['Content-Type'] = 'application/json';
+    const response = await fetch(url, {
+      method: event ? 'POST' : 'GET',
+      headers,
+      body: event ? JSON.stringify(event) : undefined,
+      redirect: 'error',
+      referrerPolicy: 'no-referrer'
+    });
+    if (!response.ok) {
+      const message = response.status === 401 ? '邀請碼無效。' :
+        response.status === 409 ? '便條更新有衝突，請同步後再試。' : '共用便條暫時無法連線。';
+      throw new Error(message);
+    }
+    return response.json();
+  }
+
+  function syncShared() {
+    if (!notesUrl) return Promise.resolve();
+    if (syncRequest) return syncRequest;
+    syncRequest = (async () => {
+      try {
+        let more;
+        do {
+          const url = new URL(notesUrl);
+          url.searchParams.set('since', syncCursor);
+          const batch = await sharedRequest(url);
+          for (const event of batch.events) {
+            if (event.type === 'note') {
+              const note = { ...event.data, id: event.noteId, resolved: false, replies: [] };
+              notes.push(note);
+              sharedNotesById.set(note.id, note);
+            } else {
+              const note = sharedNotesById.get(event.noteId);
+              if (note && event.type === 'reply') note.replies.push(event.data);
+              if (note && event.type === 'resolved') note.resolved = event.data.resolved;
+            }
+            syncCursor = event.seq;
+          }
+          if (batch.events.length) renderNotes();
+          more = batch.more;
+        } while (more);
+        get('notes-mode').textContent = '共用便條 · 已同步';
+      } catch (error) {
+        get('notes-mode').textContent = '共用便條 · ' + (error instanceof TypeError ? '連線失敗，將再試。' : error.message);
+      } finally {
+        syncRequest = null;
+      }
+    })();
+    return syncRequest;
+  }
+
+  async function postShared(event) {
+    if (!notesUrl) {
+      get('notes-mode').textContent = '共用便條 · 邀請連結不完整。';
+      return false;
+    }
+    try {
+      await sharedRequest(notesUrl, event);
+    } catch (error) {
+      get('notes-mode').textContent = error instanceof TypeError ? '連線失敗，請重試。' : error.message;
+      return false;
+    }
+    get('notes-mode').textContent = '共用便條 · 已儲存，正在更新';
+    if (syncRequest) await syncRequest;
+    await syncShared();
+    return true;
+  }
+
+  function renderNotes() {
+    const pins = get('pins');
+    const list = get('notes');
+    pins.replaceChildren();
+    list.replaceChildren();
+    const counts = new Map();
+    const points = new Map();
+    const noteAuthors = new Map();
+    for (const note of notes) {
+      if (!note.resolved) {
+        counts.set(note.target, (counts.get(note.target) || 0) + 1);
+        noteAuthors.set(note.target, note.author || 'self');
+      }
+      if (note.point && (note.point.board || 'trade') === board) points.set(note.target, note.point);
+      if (note.target !== selection) continue;
+      const item = document.createElement('div');
+      item.className = note.resolved ? 'note resolved' : 'note';
+      item.dataset.author = note.author || 'self';
+      addNoteText(item, note);
+      for (const reply of note.replies || []) {
+        const replyBox = document.createElement('div');
+        replyBox.className = 'reply';
+        addNoteText(replyBox, reply);
+        item.append(replyBox);
+      }
+      const controls = document.createElement('div');
+      controls.className = 'note-controls';
+      const reply = document.createElement('button');
+      reply.type = 'button';
+      reply.textContent = '回覆';
+      reply.addEventListener('click', () => openComposer(note));
+      const resolve = document.createElement('button');
+      resolve.type = 'button';
+      resolve.textContent = note.resolved ? '重新開啟' : '標記已解決';
+      resolve.addEventListener('click', async () => {
+        if (sharedMode) {
+          resolve.disabled = true;
+          await postShared({
+            id: crypto.randomUUID(), noteId: note.id, type: 'resolved', resolved: !note.resolved
+          });
+          resolve.disabled = false;
+          return;
+        }
+        note.resolved = !note.resolved;
+        saveNotes();
+        get('compose').focus();
+      });
+      controls.append(reply, resolve);
+      item.append(controls);
+      list.append(item);
+    }
+    for (const [id, point] of points) {
+      const count = counts.get(id) || 0;
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = count ? 'pin' : 'pin resolved';
+      pin.dataset.author = noteAuthors.get(id) || 'self';
+      pin.style.left = point.x + '%';
+      pin.style.top = point.y + '%';
+      pin.textContent = count || '✓';
+      pin.setAttribute('aria-label', count ? '地圖上有 ' + count + ' 張未解決便條' : '已解決的地圖便條');
+      pin.addEventListener('click', () => {
+        setPinning(false);
+        detailTrigger = canvas;
+        select(id, point);
+      });
+      pins.append(pin);
+    }
+    for (const [id, button] of targets) {
+      button.dataset.count = String(counts.get(id) || 0);
+      button.dataset.noteAuthor = noteAuthors.get(id) || 'self';
+    }
+    renderTray();
+  }
+
+  function renderTray() {
+    const tray = get('tray-notes');
+    tray.replaceChildren();
+    for (const note of notes) {
+      if (noteFilter === 'open' && note.resolved) continue;
+      if (noteFilter === 'resolved' && !note.resolved) continue;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = note.resolved ? 'note resolved' : 'note';
+      item.dataset.author = note.author || 'self';
+      const anchor = entries[note.target]?.[0] || '地圖空白處';
+      addNoteText(item, note, anchor + ' · ', true);
+      item.addEventListener('click', () => {
+        setPinning(false);
+        detailTrigger = document.querySelector('[data-filter][aria-pressed="true"]');
+        const noteBoard = note.point?.board || (note.point ? 'trade' : boards.find(id =>
+          id === note.target || get(id + '-view').contains(targets.get(note.target) || null)));
+        if (noteBoard && noteBoard !== board) showBoard(noteBoard);
+        select(note.target, note.point);
+      });
+      tray.append(item);
+    }
+    if (!tray.childElementCount) tray.append(paragraph(notes.length ? '沒有符合此篩選的便條。' : '還沒有便條。'));
+  }
+
+  function addNoteText(parent, note, prefix = '', preview = false) {
+    const author = document.createElement('span');
+    author.className = 'author';
+    author.textContent = prefix + (note.author === 'partner' ? 'Helen' : 'CH');
+    const content = preview ? document.createElement('span') : paragraph(note.text);
+    if (preview) {
+      content.className = 'excerpt';
+      content.textContent = note.text;
+    }
+    parent.append(author, content);
+  }
+
+  get('pin-mode').addEventListener('click', () => setPinning(!pinning));
+  const filters = document.querySelectorAll('[data-filter]');
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      noteFilter = filter.dataset.filter;
+      for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
+      renderTray();
+    });
+  }
+  get('compose').addEventListener('click', () => openComposer());
+  get('cancel').addEventListener('click', () => {
+    if (pendingPoint && !notes.some(note => note.target === selection)) select('');
+    else {
+      replyTo = null;
+      get('composer').reset();
+      get('composer').hidden = true;
+      get('compose').hidden = false;
+      get('compose').focus();
+    }
+  });
+  get('close').addEventListener('click', () => {
+    select('');
+    (detailTrigger || get('pin-mode')).focus({preventScroll:true});
+  });
+  get('composer').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('[type=submit]');
+    const value = get('note-text').value.trim();
+    if (!value || !selection || submit.disabled) return;
+    const author = get('author').value;
+    if (sharedMode) {
+      const target = selection;
+      const replying = replyTo;
+      const content = replying
+        ? { type: 'reply', noteId: replying.id, text: value, author }
+        : { type: 'note', target, point: pendingPoint, text: value, author };
+      const signature = JSON.stringify(content);
+      if (pendingDraft?.signature !== signature) {
+        const id = crypto.randomUUID();
+        pendingDraft = { signature, event: { id, noteId: id, ...content } };
+      }
+      submit.disabled = true;
+      const stored = await postShared(pendingDraft.event);
+      submit.disabled = false;
+      if (stored) pendingDraft = null;
+      if (!stored || selection !== target || replyTo !== replying || get('note-text').value.trim() !== value) return;
+      replyTo = null;
+      form.reset();
+      form.hidden = true;
+      get('compose').hidden = false;
+      get('compose').focus();
+      return;
+    }
+    if (replyTo) {
+      (replyTo.replies ||= []).push({text:value, author});
+      replyTo = null;
+    } else notes.push({target:selection, text:value, author, point:pendingPoint, resolved:false});
+    form.reset();
+    form.hidden = true;
+    get('compose').hidden = false;
+    saveNotes();
+    get('compose').focus();
+  });
+  canvas.addEventListener('click', event => {
+    if (!pinning || event.target.closest('button')) return;
+    const moduleTitle = event.target.closest('.module')?.querySelector('.module-title');
+    if (moduleTitle) {
+      openTarget(moduleTitle.dataset.target, moduleTitle);
+      return;
+    }
+    const bounds = canvas.getBoundingClientRect();
+    const percent = (offset, size) => Math.max(2, Math.min(98, offset * 100 / size));
+    placeNote(percent(event.clientX - bounds.left, bounds.width),
+      percent(event.clientY - bounds.top, bounds.height));
+  });
+  canvas.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && pinning && event.target === canvas) placeNote(50, 50);
+  });
+  document.addEventListener('keydown', event => {
+    if (album.open) return;
+    if (event.key === 'Escape' && pinning) {
+      setPinning(false);
+      get('pin-mode').focus();
+    } else if (event.key === 'Escape' && !get('composer').hidden) get('cancel').click();
+    else if (event.key === 'Escape' && selection) get('close').click();
+  });
+  select('');
+  if (sharedMode) {
+    get('notes-mode').textContent = notesUrl ? '共用便條 · 連線中' : '共用便條 · 邀請連結不完整。';
+    if (notesUrl) {
+      syncShared();
+      setInterval(() => { if (!document.hidden) syncShared(); }, 12000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) syncShared(); });
+    }
+  }
+</script>
+</body>
+</html>
