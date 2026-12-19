@@ -219,11 +219,8 @@
   .module.has-cat { padding-bottom:65px; }
   .paper-cat {
     position:absolute; bottom:3px; right:12px; width:62px; height:62px;
-    padding:0; border:0; border-radius:9px; background-color:transparent;
-    background-size:300% 200%;
+    background-size:300% 200%; pointer-events:none;
   }
-  .paper-cat:hover { background-color:#a357430e; }
-  .paper-cat:active { background-color:#a357431a; }
   .module-flow { right:calc(-1 * clamp(18px,2.25vw,37px)); top:45%; background:none; }
   .note-tray { position:relative; isolation:isolate; border:0; border-radius:0; display:flex; align-items:start; flex-wrap:wrap; gap:12px 20px; margin:6px 0 0; padding:20px clamp(18px,3vw,48px) 14px; background:none; }
   .note-tray::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--grain),#f9efe4; clip-path:var(--paper-cut); }
@@ -641,13 +638,12 @@
   })));
   const albumKey = 'fx-project-board-cat-album-v1';
   const album = get('cat-album');
+  const albumRoundMs = 24 * 60 * 60 * 1000;
+  const albumTime = new Intl.DateTimeFormat('zh-TW', {dateStyle:'short', timeStyle:'short'});
+  let roundStartedAt = null;
+  let albumTimer;
   let discovered = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(albumKey) || '[]');
-    if (Array.isArray(saved)) discovered = new Set(saved.filter(index => Number.isInteger(index) && Boolean(catPoses[index])));
-  } catch {
-    // The album still works for this visit when browser storage is unavailable.
-  }
+  let albumStorageAvailable = true;
 
   function paintCat(element, pose) {
     const {file, x, y} = catPoses[pose];
@@ -655,25 +651,71 @@
     element.style.backgroundPosition = x + '% ' + y + '%';
   }
 
-  function updateAlbumCount() {
-    get('cat-count').textContent = discovered.size + '/' + catPoses.length;
-  }
-
-  function findCat(pose) {
-    if (discovered.has(pose)) return;
-    discovered.add(pose);
-    updateAlbumCount();
+  function saveAlbum() {
+    if (!albumStorageAvailable) return;
     try {
-      localStorage.setItem(albumKey, JSON.stringify([...discovered]));
+      localStorage.setItem(albumKey, JSON.stringify({ startedAt:roundStartedAt, poses:[...discovered] }));
     } catch {
-      // Keep the discoveries in memory for this visit.
+      albumStorageAvailable = false;
     }
   }
 
-  get('open-cat-album').addEventListener('click', () => {
+  function refreshAlbum() {
+    let legacy = false;
+    if (albumStorageAvailable) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(albumKey));
+        legacy = Array.isArray(saved);
+        const poses = legacy ? saved : saved?.poses;
+        if (Array.isArray(poses)) {
+          discovered = new Set(poses.filter(index => Number.isInteger(index) && Boolean(catPoses[index])));
+          roundStartedAt = discovered.size ? (legacy ? Date.now() : saved.startedAt) : null;
+        } else if (saved === null) {
+          discovered.clear();
+          roundStartedAt = null;
+        }
+      } catch {
+        albumStorageAvailable = false;
+      }
+    }
+    if (discovered.size && (!Number.isFinite(roundStartedAt) || Date.now() >= roundStartedAt + albumRoundMs)) {
+      discovered.clear();
+      roundStartedAt = null;
+      saveAlbum();
+    } else if (legacy) saveAlbum();
+  }
+
+  function updateAlbum() {
+    get('cat-count').textContent = discovered.size + '/' + catPoses.length;
+    clearTimeout(albumTimer);
+    if (roundStartedAt !== null) {
+      albumTimer = setTimeout(checkAlbum, Math.max(0, roundStartedAt + albumRoundMs - Date.now()));
+    }
+    if (album.open) renderAlbum();
+  }
+
+  function checkAlbum() {
+    refreshAlbum();
+    updateAlbum();
+  }
+
+  function findCat(pose) {
+    refreshAlbum();
+    if (!discovered.has(pose)) {
+      roundStartedAt ??= Date.now();
+      discovered.add(pose);
+      saveAlbum();
+    }
+    updateAlbum();
+  }
+
+  function renderAlbum() {
     const grid = get('album-grid');
     grid.replaceChildren();
-    get('album-progress').textContent = '已遇見 ' + discovered.size + ' / ' + catPoses.length + ' 款';
+    const nextRound = roundStartedAt === null
+      ? '遇到第一隻後開始 24 小時'
+      : '本輪重置時間 ' + albumTime.format(roundStartedAt + albumRoundMs);
+    get('album-progress').textContent = '已遇見 ' + discovered.size + ' / ' + catPoses.length + ' 款 · ' + nextRound;
     catPoses.forEach(({name}, index) => {
       const item = document.createElement('li');
       const sticker = document.createElement('span');
@@ -691,34 +733,29 @@
       item.append(sticker, caption);
       grid.append(item);
     });
+  }
+
+  get('open-cat-album').addEventListener('click', () => {
     album.showModal();
+    checkAlbum();
   });
-  updateAlbumCount();
+  window.addEventListener('storage', event => {
+    if (event.key === albumKey || event.key === null) checkAlbum();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAlbum(); });
+  checkAlbum();
   for (const id of boards) {
     if (Math.random() >= 0.45) continue;
     const spots = Array.from(get(id + '-view').querySelectorAll('.module')).slice(3);
     const spot = spots[Math.floor(Math.random() * spots.length)];
-    const cat = document.createElement('button');
-    cat.type = 'button';
+    const cat = document.createElement('span');
     cat.className = 'paper-cat';
-    let pose = Math.floor(Math.random() * catPoses.length);
-    function showPose() {
-      paintCat(cat, pose);
-      cat.dataset.pose = String(pose);
-      cat.setAttribute('aria-label', catPoses[pose].name + '。點一下換一款');
-      cat.title = '點一下換一款';
-      if (board === id) findCat(pose);
-    }
-    cat.addEventListener('click', () => {
-      if (pinning) {
-        const title = spot.querySelector('.module-title');
-        openTarget(title.dataset.target, title);
-        return;
-      }
-      pose = (pose + 1 + Math.floor(Math.random() * (catPoses.length - 1))) % catPoses.length;
-      showPose();
-    });
-    showPose();
+    const pose = Math.floor(Math.random() * catPoses.length);
+    paintCat(cat, pose);
+    cat.dataset.pose = String(pose);
+    cat.setAttribute('role', 'img');
+    cat.setAttribute('aria-label', catPoses[pose].name);
+    if (board === id) findCat(pose);
     spot.classList.add('has-cat');
     spot.append(cat);
   }
