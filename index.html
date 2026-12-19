@@ -91,7 +91,7 @@
   .module::before { content:""; position:absolute; right:0; bottom:0; width:45px; height:20px; pointer-events:none; opacity:.55; background:#dfb9aa; clip-path:polygon(0 100%,22% 64%,40% 71%,58% 45%,72% 50%,100% 0,100% 100%); border-radius:0 0 7px; }
   .module:nth-child(2n)::before { background:#d3bca8; }
   .module.selected { border-color:var(--clay); box-shadow:inset 0 0 0 2px #cd9b88,1px 3px 0 #c6ad9a48; }
-  .module:nth-child(4) { grid-column:2/span 2; }
+  .module:nth-child(4):nth-last-child(2) { grid-column:2/span 2; }
   .module h3 { margin-bottom:8px; }
   .module-title { position:relative; text-align:left; min-height:44px; padding:0 7px; border:0; border-radius:5px; background:transparent; font:700 clamp(17px,2.1vw,25px)/1.25 Georgia,"Microsoft JhengHei",serif; }
   .module p { margin:4px 0 9px 7px; color:var(--muted); font-size:13px; }
@@ -162,7 +162,7 @@
     .overview .fund small { display:inline; padding-inline-start:4px; }
     .section-title { margin:12px 0 10px; }
     .trade-flow { grid-template-columns:minmax(0,1fr); grid-auto-rows:auto; gap:12px; }
-    .module,.module:nth-child(4) { grid-column:auto; padding:10px; min-height:117px; }
+    .module,.module:nth-child(4):nth-last-child(2) { grid-column:auto; padding:10px; min-height:117px; }
     .module:nth-child(-n+2) { margin-bottom:18px; }
     .module-title { font-size:21px; }
     .module h3 { margin-bottom:3px; }
@@ -381,6 +381,10 @@
             <p class="label">回傳風險給 Trade</p>
           </section>
           <section class="module">
+            <h3><button class="module-title" data-target="auto-execution" type="button"><span class="module-mark" aria-hidden="true">↻</span>自動下單<span class="design-state">（待設計）</span></button></h3>
+            <p class="label">接收判定與通知 · IG 下單與績效管理</p>
+          </section>
+          <section class="module">
             <h3><button class="module-title" data-target="attribution" type="button"><span class="module-mark" aria-hidden="true">≋</span>績效與歸因</button></h3>
             <p class="label">淨報酬、Sharpe、回撤與來源</p>
           </section>
@@ -539,6 +543,7 @@
     yen:['Yen','實驗中。桌面明確點名時啟用的獨立配置對照。','依自己的曝險量尺和風險約束選擇組合。'],
     telegram:['Telegram','從這裡看市場摘要、牛馬A 的持倉檢視、牛馬B 的提案及盤中提示。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
     allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。牛馬A 檢視真實持倉，牛馬B 每輪從零配置，提供另一個比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
+    'auto-execution':['自動下單（待設計）','每日主導因子判定、經理人提案及盤中通知，作為程式化流程的輸入。符合組合風險與授權規則的指令，才送往 IG，並追蹤券商回報。','待設計進場前重確認、部位與風險上限、重複下單防護和緊急停用。成交後按 IG 回報核對成交量、成本與持倉，再回寫帳本供績效與歸因使用。先以模擬環境驗證。'],
     attribution:['績效與歸因','並看扣成本淨報酬、Sharpe、最大回撤與壓力情境。','把損益拆到交易論點、部位大小、共同曝險和交易成本，再回頭看資金配置哪裡有改善空間。'],
     'ledger-flow':['持倉帳本 → 配置檢視','用同一時點的部位、成本及現金作為現有組合的比較起點。','帳務缺值或成交時間不明時，先記下差異再做比較。'],
     'allocation-flow':['配置檢視 → 組合風險','將各配置候選放進相同情境，對照集中度、止損合計、壓力損失以及資金占用。','檢查改善是否來自更好的配置，或只是承擔更多相同風險。'],
