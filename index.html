@@ -105,6 +105,10 @@
   .factors-board,.portfolio-body { margin:7px 0 12px; padding:14px; border:1px solid #d1d8c9; border-radius:9px; background:#eeefe5; }
   .factors-board .legend { position:static; margin:0 0 10px; max-width:100%; }
   .factors-board .node { min-height:44px; }
+  .commodity-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .commodity-grid .node { align-content:center; gap:4px; min-height:54px; }
+  .commodity-status { font-size:11px; font-weight:500; line-height:1.3; color:var(--muted); }
+  #commodity-state { background:#f0e7dc; }
   .portfolio-body .portfolio-main { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .portfolio-body .workflows { max-width:530px; }
   .inspector { min-height:565px; background:var(--cream); border-radius:5px 10px 8px 12px; border:1px solid var(--line); box-shadow:none; }
@@ -438,10 +442,15 @@
       <div class="inspector-head"><h2 id="detail-title" tabindex="-1">專案全貌</h2><button class="close" id="close" type="button" aria-label="關閉詳情" hidden>×</button></div>
     </div>
     <span class="badge" id="confidence" hidden></span>
+    <span class="badge" id="commodity-state" hidden></span>
     <div id="detail"></div>
     <section id="factor-tools" class="factors-board" aria-label="P/E 十二因子" hidden>
       <div class="legend" aria-label="研究把握度，原型分級"><strong>研究把握度</strong><span><i class="swatch" data-level="high"></i>高</span><span><i class="swatch" data-level="medium"></i>中</span><span><i class="swatch" data-level="low"></i>低</span><span><i class="swatch" data-level="unrated"></i>未評</span></div>
       <div class="factors" id="factors"></div>
+    </section>
+    <section id="commodity-tools" class="factors-board" aria-label="大宗商品研究分級" hidden>
+      <div class="legend" aria-label="研究把握度"><strong>研究把握度</strong><span><i class="swatch" data-level="high"></i>高</span><span><i class="swatch" data-level="medium"></i>中</span><span><i class="swatch" data-level="low"></i>低</span><span><i class="swatch" data-level="unrated"></i>未評</span></div>
+      <div class="factors commodity-grid" id="commodities"></div>
     </section>
     <section class="notes-section" id="notes-section" hidden>
       <h3>便條</h3>
@@ -495,12 +504,23 @@
     ['valuation','評價','low','比較相對估值及可能的修復途徑。','理解地圖量測覆蓋有限，修復期限仍需另判。'],
     ['divergence','景氣背離','low','比較不同經濟體的景氣差異。','已有量測情境，方向經常與原預期相反。']
   ];
+  const commodities = [
+    ['commodity-gold','黃金','可配置','high','已納入商品日常檢視與組合比較，研究覆蓋相對完整。','可沿實質利率、配置需求及實物供需交叉判讀。央行購金和 ETF 等資料有發布時差，仍須依研究期間查核。'],
+    ['commodity-silver','白銀','可配置','medium','已納入商品日常檢視與組合比較，有獨立研究卡。','除貨幣與配置機制外，需追蹤工業需求、伴生供給及實物庫存。各來源的更新頻率不同。'],
+    ['commodity-brent','Brent 原油','可配置 · 映射待補','medium','已單項准入組合比較，並已接入報價、風險試算和日常檢視。','指定月份的成本與換月核算已有底稿；過期近月及 IG 產品的完整歷史損益映射仍待驗收。'],
+    ['commodity-wti','WTI 原油','研究候選','low','已有官方現貨與美國庫存等資料，可作為 Brent 的競爭工具研究。','仍需核對特定產品的成本、最小交易單位及歷史損益。等待單項准入。'],
+    ['commodity-copper','銅','研究候選','low','已有供需、月價與歷史代理底稿，準備比較 LME 與 COMEX。','日頻資料、產品規格、成本和可核對的損益路徑仍待補。等待單項准入。'],
+    ['commodity-gas','天然氣','待研究','unrated','列在後續研究佇列。','待建立供需、季節性、庫存與對應交易工具的查核基礎。'],
+    ['commodity-agriculture','農產品','待研究','unrated','列在後續研究佇列。','待選個別品項，建立產量、庫存、季節性與產品成本資料。'],
+    ['commodity-metals','其他工業金屬','待研究','unrated','列在後續研究佇列。','各金屬的需求與供給機制需逐項建立；銅的研究另列。']
+  ];
+  const commodityStates = new Map(commodities.map(([id, , status]) => [id, status]));
   const entries = {
     trade:['Trade','提升單筆交易期望值。','從核心假設和研究判定當下市場，再由經理人形成建議，交由使用者核對實際操作。'],
     portfolio:['Portfolio','提升資金使用效率。','把已有交易與候選放在一起比較，檢視共同曝險、風險預算與資金配置。'],
     research:['核心假設','分開查看 P/E 十二因子、大宗商品及 VIX 研究。','這些研究提供判定市場主導因子的機制、證據與反例。'],
     'factors-board':['P/E 十二因子','點選因子，查看目前的研究把握度、摘要及證據。','色塊是依理解地圖暫定的研究把握度分級。'],
-    commodities:['大宗商品研究','以商品框架整理金銀、原油與其他商品的供需及定價機制。','商品與 FX 分別判斷主導力量，再比較如何表達及組合情境。'],
+    commodities:['大宗商品研究','點選商品查看進度與待補證據。狀態文字表示目前可配置、研究候選或待研究。','色塊依專案的研究覆蓋、資料與產品驗收暫定高、中、低、未評。分級適用於研究成熟度，當輪市場判斷另外評估。'],
     vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
     daily:['每日判定','依據理論、研究及當輪觀察，判定此時的主導因子。','保留最強對手解釋與改判條件，供經理人形成建議。'],
     managers:['經理人','牛馬A、牛馬B、Yen 依市場判定與各自規則提出建議。','三個 workflow 各有適用時機。點選名稱可查看其角色。'],
@@ -574,7 +594,7 @@
   const inspector = document.querySelector('.inspector');
   const compact = matchMedia('(max-width: 950px)');
 
-  for (const [id, label, level, summary, evidence] of factors) {
+  function addResearchItem(grid, id, label, level, summary, evidence, status) {
     entries[id] = [label, summary, evidence, level];
     const button = document.createElement('button');
     button.type = 'button';
@@ -582,8 +602,20 @@
     button.dataset.target = id;
     button.dataset.level = level;
     button.textContent = label;
-    button.setAttribute('aria-label', label + '，研究把握度' + levels[level]);
-    get('factors').append(button);
+    button.setAttribute('aria-label', [label, status, '研究把握度' + levels[level]].filter(Boolean).join('，'));
+    if (status) {
+      const annotation = document.createElement('span');
+      annotation.className = 'commodity-status';
+      annotation.textContent = status;
+      button.append(annotation);
+    }
+    get(grid).append(button);
+  }
+  for (const [id, label, level, summary, evidence] of factors) {
+    addResearchItem('factors', id, label, level, summary, evidence);
+  }
+  for (const [id, label, status, level, summary, evidence] of commodities) {
+    addResearchItem('commodities', id, label, level, summary, evidence, status);
   }
   for (const button of document.querySelectorAll('[data-target]')) {
     targets.set(button.dataset.target, button);
@@ -735,7 +767,11 @@
     get('compose').hidden = false;
     get('detail').replaceChildren();
     get('confidence').hidden = true;
-    get('factor-tools').hidden = id !== 'factors-board' && !entries[id]?.[3];
+    const commodityState = commodityStates.get(id);
+    get('commodity-state').hidden = !commodityState;
+    get('commodity-state').textContent = commodityState || '';
+    get('commodity-tools').hidden = id !== 'commodities' && !commodityState;
+    get('factor-tools').hidden = id !== 'factors-board' && (!entries[id]?.[3] || Boolean(commodityState));
     get('close').hidden = !id;
     get('notes-section').hidden = !id;
     if (!id) {
@@ -964,8 +1000,10 @@
       item.addEventListener('click', () => {
         setPinning(false);
         detailTrigger = document.querySelector('[data-filter][aria-pressed="true"]');
-        const noteBoard = note.point?.board || (note.point ? 'trade' : boards.find(id =>
-          id === note.target || get(id + '-view').contains(targets.get(note.target) || null)));
+        const target = targets.get(note.target);
+        const researchNote = target?.closest('#factor-tools, #commodity-tools');
+        const noteBoard = note.point?.board || (note.point || researchNote ? 'trade' : boards.find(id =>
+          id === note.target || get(id + '-view').contains(target || null)));
         if (noteBoard && noteBoard !== board) showBoard(noteBoard);
         select(note.target, note.point);
       });
