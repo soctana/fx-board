@@ -352,7 +352,10 @@
           </section>
           <section class="module">
             <h3><button class="module-title" data-target="interaction" type="button"><span class="module-mark" aria-hidden="true">▣</span>互動介面</button></h3>
-            <div class="topics"><button class="node" data-target="telegram" type="button">Telegram</button></div>
+            <div class="topics">
+              <button class="node" data-target="telegram" type="button">Telegram</button>
+              <button class="node" data-target="niuma-order-assistant" type="button">牛馬 B 下單助手</button>
+            </div>
           </section>
           <section class="module">
             <h3><button class="module-title" data-target="order" type="button"><span class="module-mark" aria-hidden="true">≋</span>交易室<span class="design-state">（待設計）</span></button></h3>
@@ -525,7 +528,7 @@
     vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
     daily:['每日判定','依據理論、研究及當輪觀察，判定此時的主導因子。','保留最強對手解釋與改判條件，供經理人形成建議。'],
     managers:['經理人','牛馬A、牛馬B、Yen 依市場判定與各自規則提出建議。','三個 workflow 各有適用時機。點選名稱可查看其角色。'],
-    interaction:['互動介面','Telegram 提供研究觀點、建議與通知的互動入口。','點選 Telegram 可查看它在流程中的角色。'],
+    interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬 B 下單助手提供 IG 下單票。','點選各入口可查看用途。'],
     'research-flow':['核心假設 → 每日判定','用研究建立候選解釋，再以當輪資料比較哪些機制主導市場。','可在這裡註記需要補查的訊號、來源或反例。'],
     'daily-flow':['每日判定 → 經理人','把主導因子、最強對手與改判條件交給各 workflow，讓經理人依自身規則產生建議。','可在這裡討論交接時需要附哪些資訊。'],
     candidate:['交易候選','把市場機制整理成有期限的交易論點，包括支持證據和可能推翻它的觀察。','由候選比較流程選擇對手幣，再交給組合評估。'],
@@ -539,6 +542,7 @@
     niuma:['牛馬B','從當輪主導因子、商品與價格出發，每輪從零選擇一組配置。','輸出組合提案及風險試算。提案與真實成交分開，既有帳 H 已凍結。'],
     yen:['Yen','實驗中。桌面明確點名時啟用的獨立配置對照。','依自己的曝險量尺和風險約束選擇組合。'],
     telegram:['Telegram','從這裡看市場摘要、牛馬A 的持倉檢視、牛馬B 的提案及盤中提示。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
+    'niuma-order-assistant':['牛馬 B 下單助手','按 IG 欄位順序顯示牛馬 B 當輪提案的方向、口數、止損價與距離。','可切換單筆／組合模式，也可輸入 IG 現價重算，供下單前核對。'],
     allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。牛馬A 檢視真實持倉，牛馬B 每輪從零配置，提供另一個比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
     'auto-execution':['自動下單（待設計）','每日主導因子判定、經理人提案及盤中通知，作為程式化流程的輸入。符合組合風險與授權規則的指令，才送往 IG，並追蹤券商回報。','待設計進場前重確認、部位與風險上限、重複下單防護和緊急停用。成交後按 IG 回報核對成交量、成本與持倉，再回寫帳本供績效與歸因使用。先以模擬環境驗證。'],
     attribution:['績效與歸因','並看扣成本淨報酬、Sharpe、最大回撤與壓力情境。','把損益拆到交易論點、部位大小、共同曝險和交易成本，再回頭看資金配置哪裡有改善空間。'],
@@ -796,7 +800,7 @@
     section.className = 'detail-section';
     const heading = document.createElement('h3');
     heading.textContent = title;
-    section.append(heading, paragraph(message));
+    section.append(heading, typeof message === 'string' ? paragraph(message) : message);
     get('detail').append(section);
   }
 
@@ -833,6 +837,14 @@
       }
       addSection('摘要', summary);
       addSection(level ? '證據與限制' : '流程與討論', context);
+      if (id === 'niuma-order-assistant') {
+        const link = document.createElement('a');
+        link.href = 'https://tinyurl.com/ymh8ypnv';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '開啟牛馬 B 下單票（新分頁）';
+        addSection('下單票', link);
+      }
     } else {
       get('detail-title').textContent = '地圖便條';
     }
