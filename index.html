@@ -113,6 +113,21 @@
   .portfolio-body .workflows { max-width:530px; }
   .inspector { min-height:565px; background:var(--cream); border-radius:5px 10px 8px 12px; border:1px solid var(--line); box-shadow:none; }
   .inspector p,.inspector a { color:#594639; }
+  .detail-section .ticket-link {
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    min-height:44px;
+    padding:8px 14px;
+    border-radius:8px;
+    background:var(--clay);
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    text-decoration:none;
+  }
+  .ticket-link:hover,.ticket-link:active { background:#783a2d; }
+  .ticket-link:focus-visible { outline:2px solid var(--clay); outline-offset:3px; }
   [data-target][aria-pressed=true] { outline-color:var(--clay); }
   .close { min-width:44px; min-height:44px; margin:-6px -8px 0 0; }
   .note { border-radius:5px 9px 6px 8px; }
@@ -839,10 +854,15 @@
       addSection(level ? '證據與限制' : '流程與討論', context);
       if (id === 'niuma-order-assistant') {
         const link = document.createElement('a');
+        link.className = 'ticket-link';
         link.href = 'https://tinyurl.com/ymh8ypnv';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = '開啟牛馬 B 下單票（新分頁）';
+        link.setAttribute('aria-label', '開啟牛馬 B 下單票（新分頁）');
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        link.append('開啟牛馬 B 下單票', arrow);
         addSection('下單票', link);
       }
     } else {
