@@ -322,6 +322,47 @@
   .album-sticker { display:block; width:min(100%,66px); aspect-ratio:1; background-size:300% 200%; }
   .album-sticker[data-unknown] { display:grid; place-items:center; color:#796455; font-size:24px; background:#eee2d6; clip-path:var(--paper-cut); }
   @media(max-width:520px) { .album-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  .note-tray { display:block; }
+  .tray-head { margin-bottom:14px; }
+  .identity-pills { align-items:center; margin-inline-start:12px; font-size:13px; }
+  .tray-head .action { margin-inline-start:auto; }
+  .tray-notes { grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr)); gap:12px; align-items:start; }
+  .tray-notes .note { padding:11px 13px; min-height:0; }
+  .where { margin-inline-start:4px; padding:4px 5px; border:0; background:none; color:var(--muted); font-size:12px; text-decoration:underline; text-decoration-color:#a8958766; text-underline-offset:3px; }
+  .note .where,.chat .where { margin-top:0; border:0; background:none; }
+  .note p,.chat p { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .note-controls { align-items:center; margin-top:8px; }
+  .note .note-controls button { min-height:36px; margin-top:0; }
+  .chat-head { margin:30px 0 2px; }
+  .chat-head p { color:var(--muted); font-size:13px; }
+  .chat-notes { gap:8px 20px; }
+  .chat { --chat-paper:#fffaf1; --chat-edge:#d9b9a8; position:relative; min-width:0; padding-top:78px; }
+  .chat[data-author=partner] { --chat-paper:#f4f8ee; --chat-edge:#b3c0a9; }
+  .note-cat { position:absolute; z-index:1; top:0; right:18px; width:96px; height:96px; background-size:300% 200%; pointer-events:none; }
+  .bubble { padding:14px 15px 12px; background:var(--chat-paper); border:1px solid var(--chat-edge); border-radius:17px 21px 16px 20px; color:var(--ink); }
+  .chat.sleepy .bubble { background:#f7ece0; border-style:dashed; color:#6a5a50; }
+  .chat .reply { margin-top:8px; padding:2px 0 1px 8px; border-inline-start:2px solid var(--chat-edge); }
+  .chat .note-controls { margin-left:-7px; }
+  .chat .note-controls button { min-height:36px; padding:3px 7px; border:0; background:none; color:#8a4535; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+  .paw { position:absolute; z-index:1; top:-9px; left:-7px; width:22px; height:22px; border:1px solid var(--clay); border-radius:50%; background:#fffaf1 var(--paw) center/14px no-repeat; }
+  .nav-node:has(.paw) { padding-inline-start:36px; }
+  .nav-node .paw { top:50%; left:8px; transform:translateY(-50%); }
+  .pin.chat-pin { background:#fffaf1 var(--paw) center/14px no-repeat; border-color:var(--clay); }
+  :root { --paw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a35743'%3E%3Cellipse cx='4.5' cy='11' rx='2.4' ry='3.1'/%3E%3Cellipse cx='9' cy='5.8' rx='2.5' ry='3.3'/%3E%3Cellipse cx='15' cy='5.8' rx='2.5' ry='3.3'/%3E%3Cellipse cx='19.5' cy='11' rx='2.4' ry='3.1'/%3E%3Cpath d='M12 10.5c-3.6 0-6.6 4.2-6.6 7.2 0 2 1.4 3.1 3.2 3.1 1.3 0 2.2-.6 3.400-.6s2.1.6 3.400.6c1.8 0 3.2-1.1 3.2-3.1 0-3-3-7.2-6.6-7.2z'/%3E%3C/svg%3E"); }
+  .kinds { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 9px; padding:0; border:0; }
+  .composer .kinds label { position:relative; display:block; min-height:126px; padding:10px 12px; border:2px solid #dcc5b5; border-radius:8px; background:#fbf3ea; color:var(--muted); cursor:pointer; }
+  .kinds input { position:absolute; opacity:0; }
+  .kinds strong { display:block; color:var(--ink); font-size:16px; }
+  .kinds label:has(:checked) { border-color:var(--clay); background:#f7e3d5; }
+  .kinds label:has(:focus-visible) { outline:3px solid #126752; outline-offset:2px; }
+  .kinds .note-cat { top:auto; right:4px; bottom:-4px; width:64px; height:64px; }
+  .undo { position:fixed; z-index:20; top:14px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; max-width:calc(100% - 28px); padding:7px 9px 7px 16px; border-radius:8px; background:var(--ink); color:#fff; box-shadow:0 5px 22px #33251e55; }
+  .undo button { min-height:44px; padding:4px 13px; border:1px solid #b9cbc3; border-radius:6px; background:none; }
+  [hidden] { display:none!important; }
+  @media(max-width:630px) {
+    .tray-head .action,.identity-pills { margin-inline-start:0; }
+    .note .note-controls button,.chat .note-controls button,.where { min-height:44px; }
+  }
 </style>
 </head>
 <body>
@@ -442,12 +483,20 @@
       <div class="tray-head">
         <h2 id="tray-title">便條</h2>
         <div class="filters" role="group" aria-label="依狀態篩選便條">
-          <button type="button" data-filter="all" aria-pressed="true">全部</button>
-          <button type="button" data-filter="open" aria-pressed="false">未解決</button>
+          <button type="button" data-filter="all" aria-pressed="false">全部</button>
+          <button type="button" data-filter="open" aria-pressed="true">未解決</button>
           <button type="button" data-filter="resolved" aria-pressed="false">已解決</button>
         </div>
+        <div class="filters identity-pills" role="group" aria-label="選擇你的署名">
+          <span>我是</span>
+          <button type="button" data-me="self" aria-pressed="true">CH</button>
+          <button type="button" data-me="partner" aria-pressed="false">Helen</button>
+        </div>
+        <button class="action" id="quick-note" type="button">＋ 貼一張</button>
       </div>
       <div id="tray-notes" class="tray-notes" aria-live="polite"></div>
+      <div class="tray-head chat-head"><h2>閒聊</h2><p>不用處理，48 小時後自己走掉</p></div>
+      <div id="tray-chats" class="tray-notes chat-notes" aria-live="polite"></div>
     </section>
     <footer class="board-footer">
       <p class="session-note" id="notes-mode" role="status">便條儲存在這個瀏覽器</p>
@@ -476,14 +525,19 @@
       <div class="note-list" id="notes"></div>
       <button class="secondary" id="compose" type="button">＋ 在這裡貼便條</button>
       <form class="composer" id="composer" hidden>
+        <fieldset class="kinds" id="note-kinds" aria-label="種類">
+          <label><input type="radio" name="kind" value="note" checked><strong>便條</strong>要處理或想留著的事</label>
+          <label><input type="radio" name="kind" value="chat"><strong>閒聊</strong>48 小時後消失<span class="note-cat" id="kind-cat" aria-hidden="true"></span></label>
+        </fieldset>
         <label>作者 <select id="author"><option value="self">CH</option><option value="partner">Helen</option></select></label>
         <textarea id="note-text" aria-label="便條內容" placeholder="寫下想法…" maxlength="500" required></textarea>
-        <div class="composer-actions"><button class="action" type="submit">儲存便條</button><button class="secondary" id="cancel" type="button">取消</button></div>
+        <div class="composer-actions"><button class="action" id="save-note" type="submit">儲存便條</button><button class="secondary" id="cancel" type="button">取消</button></div>
       </form>
     </section>
     </div>
   </aside>
 </main>
+<div class="undo" id="undo" role="status" hidden><span id="undo-text"></span><button id="undo-action" type="button">復原</button></div>
 <dialog class="cat-album" id="cat-album" aria-labelledby="album-title">
   <div class="album-header">
     <h2 id="album-title">貓咪圖鑑</h2>
@@ -575,15 +629,33 @@
   const get = id => document.getElementById(id);
   const canvas = document.querySelector('.canvas');
   const targets = new Map();
+  const localId = () => 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   const noteKey = 'fx-project-board-notes-v1';
   let notes = [];
   let storageAvailable = true;
   try {
     const saved = JSON.parse(localStorage.getItem(noteKey) || '[]');
     if (Array.isArray(saved)) notes = saved.filter(note => note && typeof note.text === 'string');
+    for (const note of notes) note.id ||= localId();
   } catch {
     storageAvailable = false;
   }
+  const authorKey = 'fx-project-board-author-v1';
+  let me = 'self';
+  try {
+    if (localStorage.getItem(authorKey) === 'partner') me = 'partner';
+  } catch {
+    // The signature falls back to CH when browser storage is unavailable.
+  }
+  const chatLifetime = 48 * 60 * 60 * 1000;
+  const sleepyTime = 12 * 60 * 60 * 1000;
+  const undoTime = 6000;
+  const pendingActions = new Map();
+  let confirmingId = null;
+  let draftCat = 0;
+  let clockOffset = 0;
+  let serverVersion = 0;
+  let shownChats = '';
   const invitation = new URLSearchParams(location.hash.slice(1));
   const sharedMode = invitation.has('worker') || invitation.has('key');
   const boardKey = invitation.get('key') || '';
@@ -611,7 +683,7 @@
   const boards = ['trade', 'portfolio', 'fund'];
   let replyTo = null;
   let detailTrigger = null;
-  let noteFilter = 'all';
+  let noteFilter = 'open';
   const inspector = document.querySelector('.inspector');
   const compact = matchMedia('(max-width: 950px)');
 
@@ -655,6 +727,13 @@
   const catPoses = catSheets.flatMap(([file, names]) => names.map((name, index) => ({
     name, file, x: (index % 3) * 50, y: Math.floor(index / 3) * 100
   })));
+  const sleepingCats = [1, 7, 13, 17];
+  const awakeCats = catPoses.map((_, index) => index).filter(index => !sleepingCats.includes(index));
+  const catWatcher = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.target.isConnected) findCat(Number(entry.target.dataset.pose));
+    }
+  }, { threshold: 0.6 });
   const albumKey = 'fx-project-board-cat-album-v1';
   const album = get('cat-album');
   const albumRoundMs = 24 * 60 * 60 * 1000;
@@ -823,9 +902,7 @@
     selection = id;
     pendingPoint = point;
     replyTo = null;
-    get('composer').reset();
-    get('composer').hidden = true;
-    get('compose').hidden = false;
+    resetComposer();
     get('detail').replaceChildren();
     get('confidence').hidden = true;
     const commodityState = commodityStates.get(id);
@@ -891,9 +968,139 @@
     replyTo = note;
     get('compose').hidden = true;
     get('composer').hidden = false;
-    get('note-text').placeholder = note ? '寫下回覆…' : '寫下想法…';
+    get('note-kinds').hidden = Boolean(note) || !supportsChat();
+    const present = new Set(notes.filter(isChat).map(item => item.cat));
+    const absent = awakeCats.filter(pose => !present.has(pose));
+    const choices = absent.length ? absent : awakeCats;
+    draftCat = choices[Math.floor(Math.random() * choices.length)];
+    paintCat(get('kind-cat'), draftCat);
+    updateComposer();
     get('note-text').focus();
   }
+
+  function resetComposer() {
+    get('composer').reset();
+    get('author').value = me;
+    get('composer').hidden = true;
+    get('compose').hidden = false;
+  }
+
+  const draftIsChat = () => !replyTo && supportsChat() && get('composer').elements.kind.value === 'chat';
+
+  function updateComposer() {
+    get('note-text').placeholder = replyTo ? '寫下回覆…' : draftIsChat() ? '隨便說說…' : '寫下想法…';
+    get('save-note').textContent = replyTo ? '送出回覆' : draftIsChat() ? '貼上閒聊' : '儲存便條';
+  }
+
+  function setAuthor(author) {
+    me = author;
+    try {
+      localStorage.setItem(authorKey, me);
+    } catch {
+      // The choice still applies to this visit.
+    }
+    get('author').value = me;
+    for (const button of document.querySelectorAll('[data-me]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.me === me));
+    }
+    renderNotes();
+  }
+
+  // Older deployments of the API know only ordinary notes.
+  const supportsChat = () => !sharedMode || serverVersion >= 2;
+  const boardTime = () => Date.now() + clockOffset;
+  const isChat = note => Number.isFinite(note.expiresAt) && pendingActions.get(note.id)?.type !== 'kept';
+  const isPresent = note => pendingActions.get(note.id)?.type !== 'deleted' &&
+    !(isChat(note) && note.expiresAt <= boardTime());
+  const isSleepy = note => note.expiresAt - boardTime() <= sleepyTime;
+
+  function noteCat(note) {
+    const pose = catPoses[note.cat] ? note.cat : 0;
+    return isSleepy(note) && !sleepingCats.includes(pose) ? sleepingCats[pose % sleepingCats.length] : pose;
+  }
+
+  function removeNote(note) {
+    notes = notes.filter(item => item !== note);
+    sharedNotesById.delete(note.id);
+  }
+
+  // Changes that cannot be reversed wait until the undo period has passed.
+  function scheduleAction(note, type) {
+    confirmingId = null;
+    if (type === 'deleted' && replyTo === note) get('cancel').click();
+    const message = type === 'kept' ? '已變成便條，不會消失。' : isChat(note) ? '閒聊已刪除。' : '便條已刪除。';
+    clearTimeout(pendingActions.get(note.id)?.timer);
+    const action = { type, note, sent: false };
+    action.timer = setTimeout(() => finishAction(action), undoTime);
+    pendingActions.set(note.id, action);
+    renderNotes();
+    get('undo-text').textContent = message;
+    get('undo-action').hidden = false;
+    get('undo-action').onclick = () => {
+      if (action.sent) return;
+      clearTimeout(action.timer);
+      pendingActions.delete(note.id);
+      get('undo').hidden = true;
+      renderNotes();
+    };
+    get('undo').hidden = false;
+    get('undo').dataset.note = note.id;
+  }
+
+  function applyLocally({ type, note }) {
+    if (type === 'deleted') removeNote(note);
+    else {
+      delete note.expiresAt;
+      delete note.cat;
+    }
+  }
+
+  async function finishAction(action) {
+    const { type, note } = action;
+    if (action.sent) return;
+    action.sent = true;
+    if (get('undo').dataset.note === note.id) get('undo').hidden = true;
+    if (!sharedMode) {
+      applyLocally(action);
+      pendingActions.delete(note.id);
+      saveNotes();
+      return;
+    }
+    const stored = await postShared({ id: crypto.randomUUID(), noteId: note.id, type });
+    if (stored) applyLocally(action);
+    pendingActions.delete(note.id);
+    renderNotes();
+    if (!stored) {
+      get('undo-text').textContent = type === 'deleted' ? '刪除失敗，請再試一次。' : '沒有成功留下，請再試一次。';
+      get('undo-action').hidden = true;
+      get('undo').dataset.note = '';
+      get('undo').hidden = false;
+      setTimeout(() => { if (get('undo-action').hidden) get('undo').hidden = true; }, undoTime);
+    }
+  }
+
+  function finishBeforeLeaving() {
+    for (const action of pendingActions.values()) {
+      if (action.sent) continue;
+      clearTimeout(action.timer);
+      finishAction(action);
+    }
+  }
+
+  function dropExpired() {
+    const expired = notes.filter(note => isChat(note) && note.expiresAt <= boardTime());
+    for (const note of expired) removeNote(note);
+    if (expired.length && !sharedMode && storageAvailable) {
+      try {
+        localStorage.setItem(noteKey, JSON.stringify(notes));
+      } catch {
+        storageAvailable = false;
+      }
+    }
+  }
+
+  const chatState = () => notes.filter(note => isChat(note) && isPresent(note))
+    .map(note => note.id + isSleepy(note)).join();
 
   function placeNote(x, y) {
     setPinning(false);
@@ -921,11 +1128,13 @@
       method: event ? 'POST' : 'GET',
       headers,
       body: event ? JSON.stringify(event) : undefined,
+      keepalive: Boolean(event),
       redirect: 'error',
       referrerPolicy: 'no-referrer'
     });
     if (!response.ok) {
       const message = response.status === 401 ? '邀請碼無效。' :
+        response.status === 410 ? '這張便條已經消失。' :
         response.status === 409 ? '便條更新有衝突，請同步後再試。' : '共用便條暫時無法連線。';
       throw new Error(message);
     }
@@ -942,19 +1151,24 @@
           const url = new URL(notesUrl);
           url.searchParams.set('since', syncCursor);
           const batch = await sharedRequest(url);
+          if (Number.isFinite(batch.now)) clockOffset = batch.now - Date.now();
+          const upgraded = serverVersion !== (batch.version || 1);
+          serverVersion = batch.version || 1;
           for (const event of batch.events) {
             if (event.type === 'note') {
-              const note = { ...event.data, id: event.noteId, resolved: false, replies: [] };
+              const note = { ...event.data, id: event.noteId, resolved: false, replies: [], expiresAt: event.expiresAt };
               notes.push(note);
               sharedNotesById.set(note.id, note);
             } else {
               const note = sharedNotesById.get(event.noteId);
               if (note && event.type === 'reply') note.replies.push(event.data);
               if (note && event.type === 'resolved') note.resolved = event.data.resolved;
+              if (note && event.type === 'kept') applyLocally({ type: 'kept', note });
+              if (note && event.type === 'deleted') removeNote(note);
             }
             syncCursor = event.seq;
           }
-          if (batch.events.length) renderNotes();
+          if (batch.events.length || upgraded || chatState() !== shownChats) renderNotes();
           more = batch.more;
         } while (more);
         get('notes-mode').textContent = '共用便條 · 已同步';
@@ -985,66 +1199,39 @@
   }
 
   function renderNotes() {
+    dropExpired();
+    const focused = document.activeElement?.closest?.('[data-note-id]');
+    const focusPlace = focused && { list: focused.parentElement.id, id: focused.dataset.noteId, label: document.activeElement.textContent };
     const pins = get('pins');
     const list = get('notes');
+    catWatcher.disconnect();
     pins.replaceChildren();
     list.replaceChildren();
     const counts = new Map();
+    const chats = new Set();
     const points = new Map();
     const noteAuthors = new Map();
     for (const note of notes) {
-      if (!note.resolved) {
+      if (!isPresent(note)) continue;
+      if (isChat(note)) chats.add(note.target);
+      else if (!note.resolved) {
         counts.set(note.target, (counts.get(note.target) || 0) + 1);
         noteAuthors.set(note.target, note.author || 'self');
       }
       if (note.point && (note.point.board || 'trade') === board) points.set(note.target, note.point);
-      if (note.target !== selection) continue;
-      const item = document.createElement('div');
-      item.className = note.resolved ? 'note resolved' : 'note';
-      item.dataset.author = note.author || 'self';
-      addNoteText(item, note);
-      for (const reply of note.replies || []) {
-        const replyBox = document.createElement('div');
-        replyBox.className = 'reply';
-        addNoteText(replyBox, reply);
-        item.append(replyBox);
-      }
-      const controls = document.createElement('div');
-      controls.className = 'note-controls';
-      const reply = document.createElement('button');
-      reply.type = 'button';
-      reply.textContent = '回覆';
-      reply.addEventListener('click', () => openComposer(note));
-      const resolve = document.createElement('button');
-      resolve.type = 'button';
-      resolve.textContent = note.resolved ? '重新開啟' : '標記已解決';
-      resolve.addEventListener('click', async () => {
-        if (sharedMode) {
-          resolve.disabled = true;
-          await postShared({
-            id: crypto.randomUUID(), noteId: note.id, type: 'resolved', resolved: !note.resolved
-          });
-          resolve.disabled = false;
-          return;
-        }
-        note.resolved = !note.resolved;
-        saveNotes();
-        get('compose').focus();
-      });
-      controls.append(reply, resolve);
-      item.append(controls);
-      list.append(item);
+      if (note.target === selection) list.append(noteCard(note));
     }
     for (const [id, point] of points) {
       const count = counts.get(id) || 0;
+      const chatting = !count && chats.has(id);
       const pin = document.createElement('button');
       pin.type = 'button';
-      pin.className = count ? 'pin' : 'pin resolved';
+      pin.className = count ? 'pin' : chatting ? 'pin chat-pin' : 'pin resolved';
       pin.dataset.author = noteAuthors.get(id) || 'self';
       pin.style.left = point.x + '%';
       pin.style.top = point.y + '%';
-      pin.textContent = count || '✓';
-      pin.setAttribute('aria-label', count ? '地圖上有 ' + count + ' 張未解決便條' : '已解決的地圖便條');
+      pin.textContent = count || (chatting ? '' : '✓');
+      pin.setAttribute('aria-label', count ? '地圖上有 ' + count + ' 張未解決便條' : chatting ? '地圖上的閒聊' : '已解決的地圖便條');
       pin.addEventListener('click', () => {
         setPinning(false);
         detailTrigger = canvas;
@@ -1055,47 +1242,148 @@
     for (const [id, button] of targets) {
       button.dataset.count = String(counts.get(id) || 0);
       button.dataset.noteAuthor = noteAuthors.get(id) || 'self';
+      const paw = button.querySelector(':scope > .paw');
+      if (!chats.has(id)) paw?.remove();
+      else if (!paw) {
+        const mark = document.createElement('span');
+        mark.className = 'paw';
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', '有閒聊');
+        button.append(mark);
+      }
     }
     renderTray();
+    shownChats = chatState();
+    if (focusPlace) {
+      const card = Array.from(get(focusPlace.list)?.children || []).find(item => item.dataset.noteId === focusPlace.id);
+      const buttons = Array.from(card?.querySelectorAll('button') || []);
+      (buttons.find(button => button.textContent === focusPlace.label) || buttons.at(-1))?.focus({preventScroll:true});
+    }
   }
 
   function renderTray() {
     const tray = get('tray-notes');
+    const chats = get('tray-chats');
     tray.replaceChildren();
+    chats.replaceChildren();
+    let total = 0;
     for (const note of notes) {
+      if (!isPresent(note)) continue;
+      if (isChat(note)) {
+        chats.prepend(noteCard(note, true));
+        continue;
+      }
+      total += 1;
       if (noteFilter === 'open' && note.resolved) continue;
       if (noteFilter === 'resolved' && !note.resolved) continue;
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.className = note.resolved ? 'note resolved' : 'note';
-      item.dataset.author = note.author || 'self';
-      const anchor = entries[note.target]?.[0] || '地圖空白處';
-      addNoteText(item, note, anchor + ' · ', true);
-      item.addEventListener('click', () => {
-        setPinning(false);
-        detailTrigger = document.querySelector('[data-filter][aria-pressed="true"]');
-        const target = targets.get(note.target);
-        const researchNote = target?.closest('#factor-tools, #commodity-tools');
-        const noteBoard = note.point?.board || (note.point || researchNote ? 'trade' : boards.find(id =>
-          id === note.target || get(id + '-view').contains(target || null)));
-        if (noteBoard && noteBoard !== board) showBoard(noteBoard);
-        select(note.target, note.point);
-      });
-      tray.append(item);
+      tray.append(noteCard(note, true));
     }
-    if (!tray.childElementCount) tray.append(paragraph(notes.length ? '沒有符合此篩選的便條。' : '還沒有便條。'));
+    if (!tray.childElementCount) tray.append(paragraph(total ? '沒有符合此篩選的便條。' : '還沒有便條。'));
+    if (!chats.childElementCount) chats.append(paragraph('貓都走了。想到什麼再貼一張。'));
   }
 
-  function addNoteText(parent, note, prefix = '', preview = false) {
+  function openNote(note) {
+    setPinning(false);
+    detailTrigger = document.querySelector('[data-filter][aria-pressed="true"]');
+    const target = targets.get(note.target);
+    const researchNote = target?.closest('#factor-tools, #commodity-tools');
+    const noteBoard = note.point?.board || (note.point || researchNote ? 'trade' : boards.find(id =>
+      id === note.target || get(id + '-view').contains(target || null)));
+    if (noteBoard && noteBoard !== board) showBoard(noteBoard);
+    select(note.target, note.point);
+  }
+
+  function noteCard(note, inTray = false) {
+    const card = document.createElement('article');
+    const chat = isChat(note);
+    card.className = chat ? 'chat' : note.resolved ? 'note resolved' : 'note';
+    card.dataset.author = note.author || 'self';
+    card.dataset.noteId = note.id;
+    let body = card;
+    if (chat) {
+      card.classList.toggle('sleepy', isSleepy(note));
+      const cat = document.createElement('span');
+      const pose = noteCat(note);
+      cat.className = 'note-cat';
+      cat.dataset.pose = String(pose);
+      cat.setAttribute('role', 'img');
+      cat.setAttribute('aria-label', catPoses[pose].name);
+      paintCat(cat, pose);
+      catWatcher.observe(cat);
+      body = document.createElement('div');
+      body.className = 'bubble';
+      card.append(cat, body);
+    }
+    addNoteText(body, note, inTray);
+    for (const reply of note.replies || []) {
+      const replyBox = document.createElement('div');
+      replyBox.className = 'reply';
+      addNoteText(replyBox, reply);
+      body.append(replyBox);
+    }
+    const controls = document.createElement('div');
+    controls.className = 'note-controls';
+    const add = (label, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => action(button));
+      controls.append(button);
+    };
+    if (confirmingId === note.id && !chat) {
+      const question = document.createElement('span');
+      question.textContent = '刪掉這張便條和回覆？';
+      controls.append(question);
+      add('刪除', () => scheduleAction(note, 'deleted'));
+      add('取消', () => { confirmingId = null; renderNotes(); });
+    } else {
+      add('回覆', () => {
+        if (inTray) openNote(note);
+        openComposer(note);
+      });
+      if (chat) add('留下來', () => scheduleAction(note, 'kept'));
+      else add(note.resolved ? '重新開啟' : '標記已解決', button => toggleResolved(note, button));
+      if (supportsChat() && (note.author || 'self') === me) {
+        add('刪除', () => {
+          if (chat) scheduleAction(note, 'deleted');
+          else {
+            confirmingId = note.id;
+            renderNotes();
+          }
+        });
+      }
+    }
+    body.append(controls);
+    return card;
+  }
+
+  async function toggleResolved(note, button) {
+    if (sharedMode) {
+      button.disabled = true;
+      await postShared({
+        id: crypto.randomUUID(), noteId: note.id, type: 'resolved', resolved: !note.resolved
+      });
+      button.disabled = false;
+      return;
+    }
+    note.resolved = !note.resolved;
+    saveNotes();
+  }
+
+  function addNoteText(parent, note, withPlace = false) {
     const author = document.createElement('span');
     author.className = 'author';
-    author.textContent = prefix + (note.author === 'partner' ? 'Helen' : 'CH');
-    const content = preview ? document.createElement('span') : paragraph(note.text);
-    if (preview) {
-      content.className = 'excerpt';
-      content.textContent = note.text;
+    author.textContent = note.author === 'partner' ? 'Helen' : 'CH';
+    parent.append(author);
+    if (withPlace) {
+      const place = document.createElement('button');
+      place.type = 'button';
+      place.className = 'where';
+      place.textContent = entries[note.target]?.[0] || '地圖空白處';
+      place.addEventListener('click', () => openNote(note));
+      parent.append(place);
     }
-    parent.append(author, content);
+    parent.append(paragraph(note.text));
   }
 
   get('pin-mode').addEventListener('click', () => setPinning(!pinning));
@@ -1108,13 +1396,24 @@
     });
   }
   get('compose').addEventListener('click', () => openComposer());
+  get('quick-note').addEventListener('click', event => {
+    setPinning(false);
+    detailTrigger = event.currentTarget;
+    select(board);
+    openComposer();
+  });
+  for (const button of document.querySelectorAll('[data-me]')) {
+    button.addEventListener('click', () => setAuthor(button.dataset.me));
+  }
+  get('author').addEventListener('change', event => setAuthor(event.target.value));
+  get('note-kinds').addEventListener('change', updateComposer);
+  window.addEventListener('pagehide', finishBeforeLeaving);
+  setInterval(() => { if (chatState() !== shownChats) renderNotes(); }, 30000);
   get('cancel').addEventListener('click', () => {
     if (pendingPoint && !notes.some(note => note.target === selection)) select('');
     else {
       replyTo = null;
-      get('composer').reset();
-      get('composer').hidden = true;
-      get('compose').hidden = false;
+      resetComposer();
       get('compose').focus();
     }
   });
@@ -1129,12 +1428,13 @@
     const value = get('note-text').value.trim();
     if (!value || !selection || submit.disabled) return;
     const author = get('author').value;
+    const chat = draftIsChat() ? { kind: 'chat', cat: draftCat } : {};
     if (sharedMode) {
       const target = selection;
       const replying = replyTo;
       const content = replying
         ? { type: 'reply', noteId: replying.id, text: value, author }
-        : { type: 'note', target, point: pendingPoint, text: value, author };
+        : { type: 'note', target, point: pendingPoint, text: value, author, ...chat };
       const signature = JSON.stringify(content);
       if (pendingDraft?.signature !== signature) {
         const id = crypto.randomUUID();
@@ -1146,19 +1446,18 @@
       if (stored) pendingDraft = null;
       if (!stored || selection !== target || replyTo !== replying || get('note-text').value.trim() !== value) return;
       replyTo = null;
-      form.reset();
-      form.hidden = true;
-      get('compose').hidden = false;
+      resetComposer();
       get('compose').focus();
       return;
     }
     if (replyTo) {
       (replyTo.replies ||= []).push({text:value, author});
       replyTo = null;
-    } else notes.push({target:selection, text:value, author, point:pendingPoint, resolved:false});
-    form.reset();
-    form.hidden = true;
-    get('compose').hidden = false;
+    } else {
+      notes.push({id:localId(), target:selection, text:value, author, point:pendingPoint, resolved:false,
+        ...(chat.kind && {cat:chat.cat, expiresAt:Date.now() + chatLifetime})});
+    }
+    resetComposer();
     saveNotes();
     get('compose').focus();
   });
@@ -1185,6 +1484,7 @@
     } else if (event.key === 'Escape' && !get('composer').hidden) get('cancel').click();
     else if (event.key === 'Escape' && selection) get('close').click();
   });
+  setAuthor(me);
   select('');
   if (sharedMode) {
     get('notes-mode').textContent = notesUrl ? '共用便條 · 連線中' : '共用便條 · 邀請連結不完整。';
