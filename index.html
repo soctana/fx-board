@@ -113,6 +113,20 @@
   .portfolio-body .workflows { max-width:530px; }
   .inspector { min-height:565px; background:var(--cream); border-radius:5px 10px 8px 12px; border:1px solid var(--line); box-shadow:none; }
   .inspector p,.inspector a { color:#594639; }
+  .workflows .node small { display:block; margin-top:3px; font-size:11px; font-weight:400; color:var(--muted); }
+  .traits { display:grid; grid-template-columns:4.6em minmax(0,1fr); gap:7px 8px; margin:0; font-size:13px; }
+  .traits dt { color:var(--muted); }
+  .traits dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+  .manager-compare { display:grid; gap:7px; }
+  .manager-card { display:grid; grid-template-columns:1fr auto; gap:2px 8px; width:100%; padding:9px 10px; border:1px solid var(--line); border-left-width:4px; border-radius:7px; background:transparent; text-align:left; font-size:13px; }
+  .manager-card[data-manager=a] { border-left-color:#5c7f92; }
+  .manager-card[data-manager=niuma] { border-left-color:#4e8a6d; }
+  .manager-card[data-manager=yen] { border-left-color:#b0563f; }
+  .manager-card[aria-current=true] { background:#f3ead9; font-weight:600; }
+  .manager-card:hover { filter:brightness(.97); }
+  .manager-risk { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .manager-card > span:nth-of-type(2),.manager-ask { grid-column:1 / -1; }
+  .manager-ask { color:var(--muted); font-size:12px; }
   .detail-section .ticket-link {
     display:inline-flex;
     align-items:center;
@@ -300,8 +314,9 @@
     color:var(--ink); font-size:clamp(13px,1.12vw,16px);
   }
   .module .node:hover { background:#f4e2d5; filter:none; }
-  .module .workflows { grid-template-columns:repeat(auto-fit,minmax(min(72px,100%),1fr)); }
-  .module .workflows .node { justify-items:start; text-align:left; }
+  .module .workflows { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .module .workflows .node { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; }
+  .module .workflows .node small { margin:0; font-size:12px; white-space:nowrap; }
   .module-title .design-state { font-size:.61em; color:var(--muted); white-space:nowrap; }
   @media(max-width:630px) {
     .module .node,.module .workflows .node { min-height:44px; font-size:15px; }
@@ -400,18 +415,18 @@
           </section>
           <section class="module">
             <h3><button class="module-title" data-target="managers" type="button"><span class="module-mark" aria-hidden="true">♧</span>經理人</button></h3>
-            <p class="label">依每日判定與各自規則提出建議</p>
+            <p class="label">同一份每日判定，三種獨立意見</p>
             <div class="workflows" aria-label="並列工作流程">
-              <button class="node" data-target="a" type="button">牛馬A</button>
-              <button class="node" data-target="niuma" type="button">牛馬B</button>
-              <button class="node" data-target="yen" type="button">Yen</button>
+              <button class="node" data-target="a" type="button">嫡長子<small>守現有持倉</small></button>
+              <button class="node" data-target="niuma" type="button">牛馬B<small>每天從零選</small></button>
+              <button class="node" data-target="yen" type="button">私生子 Yen<small>積極換手</small></button>
             </div>
           </section>
           <section class="module">
             <h3><button class="module-title" data-target="interaction" type="button"><span class="module-mark" aria-hidden="true">▣</span>互動介面</button></h3>
             <div class="topics">
               <button class="node" data-target="telegram" type="button">Telegram</button>
-              <button class="node" data-target="niuma-order-assistant" type="button">牛馬 B 下單助手</button>
+              <button class="node" data-target="niuma-order-assistant" type="button">牛馬B 下單助手</button>
             </div>
           </section>
           <section class="module">
@@ -600,8 +615,8 @@
     commodities:['大宗商品研究','點選商品查看進度與待補證據。狀態文字表示目前可配置、研究候選或待研究。','色塊依專案的研究覆蓋、資料與產品驗收暫定高、中、低、未評。分級適用於研究成熟度，當輪市場判斷另外評估。'],
     vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
     daily:['每日判定','依據理論、研究及當輪觀察，判定此時的主導因子。','保留最強對手解釋與改判條件，供經理人形成建議。'],
-    managers:['經理人','牛馬A、牛馬B、Yen 依市場判定與各自規則提出建議。','三個 workflow 各有適用時機。點選名稱可查看其角色。'],
-    interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬 B 下單助手提供 IG 下單票。','點選各入口可查看用途。'],
+    managers:['經理人','三組看同一份每日判定，各自獨立提出意見，互不引用。採納哪一組由使用者決定。','三組意見相同時，仍來自同一份市場判定，不算三份獨立證據。分歧之處較值得細看。'],
+    interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬B 下單助手提供 IG 下單票。','點選各入口可查看用途。'],
     'research-flow':['核心假設 → 每日判定','用研究建立候選解釋，再以當輪資料比較哪些機制主導市場。','可在這裡註記需要補查的訊號、來源或反例。'],
     'daily-flow':['每日判定 → 經理人','把主導因子、最強對手與改判條件交給各 workflow，讓經理人依自身規則產生建議。','可在這裡討論交接時需要附哪些資訊。'],
     candidate:['交易候選','把市場機制整理成有期限的交易論點，包括支持證據和可能推翻它的觀察。','由候選比較流程選擇對手幣，再交給組合評估。'],
@@ -611,12 +626,12 @@
     ledger:['持倉帳本','記錄實際成交、持倉變更與論點。','組合檢視以真實帳本為依據，提案另留紀錄。'],
     risk:['組合風險','比較共同貨幣腿、壓力情境和止損損失，判斷增減部位對整體的影響。','同一市場觀點可以有多種交易表達，組合約束會改變合適的選擇。'],
     testing:['回測與驗證','使用歷史面板、基本率與基準比較來檢查研究假設。','歷史回測、事前紀錄、實際績效各自有不同的證據用途。'],
-    a:['牛馬A','從真實持倉出發，檢視既有論點及從現價繼續持有的價值。','結合組合風險與現有部位，整理維持、減少與新增候選。'],
-    niuma:['牛馬B','從當輪主導因子、商品與價格出發，每輪從零選擇一組配置。','輸出組合提案及風險試算。提案與真實成交分開，既有帳 H 已凍結。'],
-    yen:['Yen','實驗中。桌面明確點名時啟用的獨立配置對照。','依自己的曝險量尺和風險約束選擇組合。'],
-    telegram:['Telegram','從這裡看市場摘要、牛馬A 的持倉檢視、牛馬B 的提案及盤中提示。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
-    'niuma-order-assistant':['牛馬 B 下單助手','按 IG 欄位順序顯示牛馬 B 當輪提案的方向、口數、止損價與距離。','可切換單筆／組合模式，也可輸入 IG 現價重算，供下單前核對。'],
-    allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。牛馬A 檢視真實持倉，牛馬B 每輪從零配置，提供另一個比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
+    a:['嫡長子','守著真實持倉，每天問：從現價看，這筆還值得抱嗎？','結合組合風險與現有部位，整理維持、減少與新增候選。原名牛馬A，判斷規則不變。'],
+    niuma:['牛馬B','不帶包袱，每天問：如果今天才開始，會選哪一組？','輸出組合提案及風險試算。提案與真實成交分開，既有帳 H 已凍結。'],
+    yen:['私生子 Yen','看法要積極表達，每天問：該押哪裡，什麼時候換？','2026-12-24 起為正式流程，每日產出配置、Telegram 圖與到價提醒。「正式」指固定產出，成效尚未驗證。原名 workflow Yen。'],
+    telegram:['Telegram','從這裡看市場摘要、嫡長子的持倉檢視、牛馬B 與私生子 Yen 的提案，以及到價提醒。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
+    'niuma-order-assistant':['牛馬B 下單助手','按 IG 欄位順序顯示牛馬B 當輪提案的方向、口數、止損價與距離。','可切換單筆／組合模式，也可輸入 IG 現價重算，供下單前核對。'],
+    allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。嫡長子檢視真實持倉，牛馬B 每輪從零配置，私生子 Yen 以較高曝險表達看法，提供不同的比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
     'auto-execution':['自動下單（待設計）','每日主導因子判定、經理人提案及盤中通知，作為程式化流程的輸入。符合組合風險與授權規則的指令，才送往 IG，並追蹤券商回報。','待設計進場前重確認、部位與風險上限、重複下單防護和緊急停用。成交後按 IG 回報核對成交量、成本與持倉，再回寫帳本供績效與歸因使用。先以模擬環境驗證。'],
     attribution:['績效與歸因','並看扣成本淨報酬、Sharpe、最大回撤與壓力情境。','把損益拆到交易論點、部位大小、共同曝險和交易成本，再回頭看資金配置哪裡有改善空間。'],
     'ledger-flow':['持倉帳本 → 配置檢視','用同一時點的部位、成本及現金作為現有組合的比較起點。','帳務缺值或成交時間不明時，先記下差異再做比較。'],
@@ -630,6 +645,18 @@
     'fund-data-flow':['模擬帳務 → 費用模型','將模擬淨值、份額及現金流帶入費用計算。','可在此討論哪些資料欄位要先定義，讓結果可以核對。'],
     'fund-fee-flow':['費用模型 → 投資人報告','將費用與費後淨值帶入報告，保留成本與報酬的計算依據。','用回撤與申贖情境測試，確認報告能解釋數字為何改變。']
   };
+  // 三組經理人的特性。risk 為相對高低（1–3），0 表示跟著實際持倉走。
+  const managers = [
+    {id:'a', name:'嫡長子', line:'守現有持倉', risk:0, traits:[
+      ['從哪開始','真實持倉'], ['記得過去','會，追蹤每筆原本的理由'], ['何時動作','繼續抱已無優勢，或風險超出預算'],
+      ['風險','跟著實際持倉'], ['會給什麼','維持、減少、退出與下一批進場價，不給口數'], ['適合問','手上這筆還該留嗎？']]},
+    {id:'niuma', name:'牛馬B', line:'每天從零選', risk:1, traits:[
+      ['從哪開始','空白，不看任何持倉'], ['記得過去','不會，每天重新想'], ['何時動作','每天換成當天最想要的組合'],
+      ['風險','低，並限制單一貨幣與單一部位過重'], ['會給什麼','整組配置、進場價、止損與口數'], ['適合問','今天才開始的話，會怎麼選？']]},
+    {id:'yen', name:'私生子 Yen', line:'積極，條件到了才換', risk:3, traits:[
+      ['從哪開始','市場，並對照自己上一份看法'], ['記得過去','會，檢查事先寫好的換手條件'], ['何時動作','條件觸發時換標的，不退回現金'],
+      ['風險','高，可以集中押注，仍有硬上限'], ['會給什麼','整組配置、進場價、止損與口數'], ['適合問','想積極做，該押哪裡、何時換？']]}
+  ];
   const get = id => document.getElementById(id);
   const canvas = document.querySelector('.canvas');
   const targets = new Map();
@@ -902,6 +929,49 @@
     get('detail').append(section);
   }
 
+  function managerTraits(manager) {
+    const list = document.createElement('dl');
+    list.className = 'traits';
+    for (const [term, value] of manager.traits) {
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = term;
+      dd.textContent = value;
+      list.append(dt, dd);
+    }
+    return list;
+  }
+
+  function managerCompare(currentId) {
+    const wrap = document.createElement('div');
+    wrap.className = 'manager-compare';
+    for (const manager of managers) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'manager-card';
+      card.dataset.manager = manager.id;
+      if (manager.id === currentId) card.setAttribute('aria-current', 'true');
+      const name = document.createElement('strong');
+      name.textContent = manager.name;
+      const line = document.createElement('span');
+      line.textContent = manager.line;
+      const risk = document.createElement('span');
+      risk.className = 'manager-risk';
+      risk.textContent = manager.risk ? '風險 ' + '●'.repeat(manager.risk) + '○'.repeat(3 - manager.risk) : '風險 依持倉';
+      risk.setAttribute('aria-label', manager.risk ? '風險程度 ' + manager.risk + '，最高 3' : '風險依實際持倉');
+      const ask = document.createElement('span');
+      ask.className = 'manager-ask';
+      ask.textContent = '「' + manager.traits.at(-1)[1] + '」';
+      card.append(name, risk, line, ask);
+      card.addEventListener('click', () => {
+        select(manager.id);
+        get('detail-title').focus({preventScroll:true});
+      });
+      wrap.append(card);
+    }
+    return wrap;
+  }
+
   function select(id, point = null) {
     selection = id;
     pendingPoint = point;
@@ -932,6 +1002,9 @@
         badge.textContent = '研究把握度 · ' + levels[level];
       }
       addSection('摘要', summary);
+      const manager = managers.find(item => item.id === id);
+      if (manager) addSection('特性', managerTraits(manager));
+      if (manager || id === 'managers') addSection('三組怎麼分', managerCompare(id));
       addSection(level ? '證據與限制' : '流程與討論', context);
       if (id === 'niuma-order-assistant') {
         const link = document.createElement('a');
@@ -939,11 +1012,11 @@
         link.href = 'https://tinyurl.com/ymh8ypnv';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', '開啟牛馬 B 下單票（新分頁）');
+        link.setAttribute('aria-label', '開啟牛馬B 下單票（新分頁）');
         const arrow = document.createElement('span');
         arrow.setAttribute('aria-hidden', 'true');
         arrow.textContent = '↗';
-        link.append('開啟牛馬 B 下單票', arrow);
+        link.append('開啟牛馬B 下單票', arrow);
         addSection('下單票', link);
       }
     } else {
