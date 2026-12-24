@@ -583,7 +583,7 @@
   }
   const levels = { high:'高', medium:'中', low:'低', unrated:'未評' };
   const factors = [
-    ['inflation','通膨','low','比較相對通膨，以及它如何改變實質收益與政策預期。','理解地圖列出 3 個有量測的情境，覆蓋仍有限。'],
+    ['inflation','通膨','low','比較相對通膨，以及它如何改變實質收益與政策預期。','理解地圖列出 3 個有量測的情境，覆蓋仍有限。12/24 重看 2014–15 年歐元，通膨是央行行動的背景，沒有找到它先行推動匯率的證據。'],
     ['rates','利率水準','high','比較相對利率與持有收益。','理解地圖有 13 個量測情境。此分級代表相對研究覆蓋，個別行情仍需查證。'],
     ['policy','政策路徑','medium','比較兩地政策預期如何改變，及市場重新定價後如何傳導到匯率。','理解地圖列出 2 個量測、12 個文字判讀。短端或長端利率也含其他成分，確認純政策預期仍需更直接的證據。'],
     ['curve','曲線','unrated','觀察殖利率曲線形狀與期限間的相對變動。','理解地圖尚無獨立量測案例。'],
@@ -610,11 +610,11 @@
   const entries = {
     trade:['Trade','提升單筆交易期望值。','從核心假設和研究判定當下市場，再由經理人形成建議，交由使用者核對實際操作。'],
     portfolio:['Portfolio','提升資金使用效率。','把已有交易與候選放在一起比較，檢視共同曝險、風險預算與資金配置。'],
-    research:['核心假設','分開查看 P/E 十二因子、大宗商品及 VIX 研究。','這些研究提供判定市場主導因子的機制、證據與反例。'],
+    research:['核心假設','分開查看 P/E 十二因子、大宗商品及 VIX 研究。','這些研究提供判定市場主導因子的機制、證據與反例。理解地圖的最新狀態列在下方。'],
     'factors-board':['P/E 十二因子','點選因子，查看目前的研究把握度、摘要及證據。','色塊是依理解地圖暫定的研究把握度分級。'],
     commodities:['大宗商品研究','點選商品查看進度與待補證據。狀態文字表示目前可配置、研究候選或待研究。','色塊依專案的研究覆蓋、資料與產品驗收暫定高、中、低、未評。分級適用於研究成熟度，當輪市場判斷另外評估。'],
     vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
-    daily:['每日判定','依據理論、研究及當輪觀察，判定此時的主導因子。','保留最強對手解釋與改判條件，供經理人形成建議。'],
+    daily:['每日判定','先判斷美元，再看個別貨幣，判定此時的主導因子。','分開寫「最近推動匯率的因素」與「支持繼續持有的因素」，保留最強對手解釋與改判條件。這個寫法自 2026-12-25 起試行 10 次。'],
     managers:['經理人','三組看同一份每日判定，各自獨立提出意見，互不引用。採納哪一組由使用者決定。','三組意見相同時，仍來自同一份市場判定，不算三份獨立證據。分歧之處較值得細看。'],
     interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬B 下單助手提供 IG 下單票。','點選各入口可查看用途。'],
     'research-flow':['核心假設 → 每日判定','用研究建立候選解釋，再以當輪資料比較哪些機制主導市場。','可在這裡註記需要補查的訊號、來源或反例。'],
@@ -1006,6 +1006,18 @@
       if (manager) addSection('特性', managerTraits(manager));
       if (manager || id === 'managers') addSection('三組怎麼分', managerCompare(id));
       addSection(level ? '證據與限制' : '流程與討論', context);
+      if (id === 'research' || id === 'factors-board') {
+        addSection('理解地圖狀態 · 2026-12-24', '19 個歷史案例、35 條研究發現與檢驗、5 類傳導機制、10 個未解問題。本次把 14 個適用案例的漲跌拆成「美元」與「該貨幣」兩層：沒有案例需要推翻主要解釋，七案加上補註。正式事前預測紀錄尚未開始。');
+        const mapLink = document.createElement('a');
+        mapLink.className = 'ticket-link';
+        mapLink.href = 'https://soctana.github.io/FX/';
+        mapLink.target = '_blank';
+        mapLink.rel = 'noopener noreferrer';
+        mapLink.setAttribute('aria-label', '開啟理解地圖（新分頁）');
+        mapLink.style.marginTop = '10px';
+        mapLink.textContent = '開啟理解地圖 ↗';
+        get('detail').lastElementChild.append(mapLink);
+      }
       if (id === 'niuma-order-assistant') {
         const link = document.createElement('a');
         link.className = 'ticket-link';
