@@ -316,7 +316,7 @@
   .module .node:hover { background:#f4e2d5; filter:none; }
   .module .workflows { grid-template-columns:minmax(0,1fr); gap:6px; }
   .module .workflows .node { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; }
-  .module .workflows .node small { margin:0; font-size:12px; white-space:nowrap; }
+  .module .workflows .node small,.node[data-target="performance-dashboard"] small { margin:0; font-size:12px; font-weight:400; color:var(--muted); white-space:nowrap; }
   .module-title .design-state { font-size:.61em; color:var(--muted); white-space:nowrap; }
   @media(max-width:630px) {
     .module .node,.module .workflows .node { min-height:44px; font-size:15px; }
@@ -427,7 +427,7 @@
             <div class="topics">
               <button class="node" data-target="telegram" type="button">Telegram</button>
               <button class="node" data-target="niuma-order-assistant" type="button">牛馬B 下單助手</button>
-              <button class="node" data-target="performance-dashboard" type="button">皇位爭奪戰 3子奪嫡</button>
+              <button class="node" data-target="performance-dashboard" type="button">皇位爭奪戰 3子奪嫡<small>帳房</small></button>
             </div>
           </section>
           <section class="module">
@@ -617,7 +617,7 @@
     vix:['VIX','研究波動率及相關風險訊號。','VIX、VSTOXX 持倉目前走使用者自己的評估基準，仍納入組合合計風險。'],
     daily:['每日判定','先判斷美元，再看個別貨幣，判定此時的主導因子。','分開寫「最近推動匯率的因素」與「支持繼續持有的因素」，保留最強對手解釋與改判條件。這個寫法自 2026-12-25 起試行 10 次。'],
     managers:['經理人','三組看同一份每日判定，各自獨立提出意見，互不引用。採納哪一組由使用者決定。','三組意見相同時，仍來自同一份市場判定，不算三份獨立證據。分歧之處較值得細看。'],
-    interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬B 下單助手提供 IG 下單票。皇位爭奪戰 3子奪嫡 呈現模擬淨值、報酬與持倉。','點選各入口可查看用途。'],
+    interaction:['互動介面','Telegram 提供研究觀點、建議與通知。牛馬B 下單助手提供 IG 下單票。皇位爭奪戰 3子奪嫡 是帳房，記錄三組的淨值、報酬與持倉。','點選各入口可查看用途。'],
     'research-flow':['核心假設 → 每日判定','用研究建立候選解釋，再以當輪資料比較哪些機制主導市場。','可在這裡註記需要補查的訊號、來源或反例。'],
     'daily-flow':['每日判定 → 經理人','把主導因子、最強對手與改判條件交給各 workflow，讓經理人依自身規則產生建議。','可在這裡討論交接時需要附哪些資訊。'],
     candidate:['交易候選','把市場機制整理成有期限的交易論點，包括支持證據和可能推翻它的觀察。','由候選比較流程選擇對手幣，再交給組合評估。'],
@@ -632,7 +632,7 @@
     yen:['私生子 Yen','看法要積極表達，每天問：該押哪裡，什麼時候換？','2026-12-24 起為正式流程，每日產出配置、Telegram 圖與到價提醒。「正式」指固定產出，成效尚未驗證。原名 workflow Yen。'],
     telegram:['Telegram','從這裡看市場摘要、嫡長子的持倉檢視、牛馬B 與私生子 Yen 的提案，以及到價提醒。','桌面與排程產生的研究和建議，經這個介面呈現給使用者。'],
     'niuma-order-assistant':['牛馬B 下單助手','按 IG 欄位順序顯示牛馬B 當輪提案的方向、口數、止損價與距離。','可切換單筆／組合模式，也可輸入 IG 現價重算，供下單前核對。'],
-    'performance-dashboard':['皇位爭奪戰 3子奪嫡','比較嫡長子、牛馬B 與私生子 Yen 的淨值走勢、累積報酬、回撤與目前持倉。','三組都從 2026-12-16 換算成 10,000 起算，不代表實際資金規模。嫡長子是使用者看過三組意見後的實際操作；另外兩組依每日提案模擬。12/29 以前為回填，不能用來判斷哪一組有效。'],
+    'performance-dashboard':['皇位爭奪戰 3子奪嫡','帳房：比較嫡長子、牛馬B 與私生子 Yen 的淨值走勢、累積報酬、回撤與目前持倉。','三組都從 2026-12-16 換算成 10,000 起算，不代表實際資金規模。嫡長子是使用者看過三組意見後的實際操作；另外兩組依每日提案模擬。12/29 以前為回填，不能用來判斷哪一組有效。'],
     allocation:['配置檢視','比較維持、新增、替換或留現金對整體組合的影響。嫡長子檢視真實持倉，牛馬B 每輪從零配置，私生子 Yen 以較高曝險表達看法，提供不同的比較起點。','用同一截止時點、成本口徑與風險預算比較。配置提案與實際成交分開。'],
     'auto-execution':['自動下單（待設計）','每日主導因子判定、經理人提案及盤中通知，作為程式化流程的輸入。符合組合風險與授權規則的指令，才送往 IG，並追蹤券商回報。','待設計進場前重確認、部位與風險上限、重複下單防護和緊急停用。成交後按 IG 回報核對成交量、成本與持倉，再回寫帳本供績效與歸因使用。先以模擬環境驗證。'],
     attribution:['績效與歸因','並看扣成本淨報酬、Sharpe、最大回撤與壓力情境。','把損益拆到交易論點、部位大小、共同曝險和交易成本，再回頭看資金配置哪裡有改善空間。'],
